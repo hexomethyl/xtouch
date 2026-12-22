@@ -20,6 +20,7 @@ bool xtouch_wifi_setup()
 
     int timeout = wifiConfig.containsKey("timeout") ? wifiConfig["timeout"].as<int>() : 3000;
 
+    WiFi.persistent(false);
     WiFi.mode(WIFI_STA);
     WiFi.begin(ssidB64String.c_str(), ssidPWDString.c_str());
     ConsoleInfo.println(F("[XTOUCH][CONNECTION] Connecting to WiFi .."));
