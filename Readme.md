@@ -4,6 +4,8 @@
 
 [Discord Server](https://discord.gg/RytEDEgfR3)
 
+> **About this fork:** this is a security-hardened fork of [xperiments-in/xtouch](https://github.com/xperiments-in/xtouch). It verifies the printer's TLS certificate, moves the WiFi password and printer access code off the SD card, installs only signed firmware updates, bounds MQTT parsing and pins its build dependencies. See [docs/security.md](docs/security.md). The online installer and the OTA server described below belong to upstream and install upstream firmware. To run this fork, [build it from source](#building-from-source).
+
 ## NEW 5 inch Screen
 
 ![image](readme-assets/xtouch_5.png)
@@ -29,7 +31,9 @@
    - [Settings](#settings-screen)
 5. [OTA Update Procedure](#ota-update-procedure)
 6. [Standard Firmware Update](#standard-firmware-update)
-7. [Troubleshooting](#troubleshooting)
+7. [Building from Source](#building-from-source)
+8. [Troubleshooting](#troubleshooting)
+9. [Security](docs/security.md)
 
 ## Introduction
 
@@ -213,7 +217,7 @@ The xtouch screen supports Over-The-Air (OTA) firmware updates, making it easy t
 
 4. **Download and Apply Updates**:
 
-   - If an update is available, the touch screen will automatically download the latest firmware and apply the upgrade. It installs only updates that are signed with the key built into the firmware it is running. This process is seamless and requires no manual intervention.
+   - If an update is available, the touch screen will automatically download the latest firmware and apply the upgrade. It installs only updates that are signed with the key built into the firmware it is running (see [Security](docs/security.md)). This process is seamless and requires no manual intervention.
 
 By enabling OTA updates in the Settings Screen, you ensure that your xtouch screen stays current with the latest software enhancements and bug fixes without the need for manual updates. This convenient feature ensures that you always have access to the best performance and functionality that the device can offer.
 
@@ -223,7 +227,7 @@ If you prefer to manually update the firmware of your xtouch screen or if OTA up
 
 1. **Download the Update Firmware Files**:
 
-   - Get `firmware.bin` and the signed `firmware.json` from the same release. The screen accepts only a `firmware.json` signed with the key built into the firmware it is running. Keep these file names.
+   - Get `firmware.bin` and the signed `firmware.json` from the same release. A release build writes both to `../xtouch-bin/fw/` (see [Release builds](#release-builds)). The screen accepts only a `firmware.json` signed with the key built into the firmware it is running. Keep these file names.
 
 2. **Copy the Firmware Files to the Root of the SD Card**:
 
@@ -251,6 +255,41 @@ If you prefer to manually update the firmware of your xtouch screen or if OTA up
    - You can verify the firmware version in the touch screen's settings section to ensure that it matches the latest version.
 
 By following these steps, you can manually update the firmware of your xtouch screen to the latest version, ensuring that you have access to all the latest features and improvements.
+
+## Building from Source
+
+You need [PlatformIO Core](https://docs.platformio.org/en/latest/core/installation/index.html). The platform and every library are pinned in `platformio.ini`.
+
+```bash
+pio pkg install -e esp32dev
+cp resources/lv_conf.h .pio/libdeps/esp32dev/lv_conf.h
+cp resources/User_Setup.h .pio/libdeps/esp32dev/TFT_eSPI/User_Setup.h
+pio run -e esp32dev               # build
+pio run -e esp32dev -t upload     # flash over USB
+pio test -e native                # host unit tests
+```
+
+A normal build changes no tracked files. Set `XTOUCH_REFRESH_ERRORS=1` to regenerate `src/xtouch/bbl/bbl-errors.*` from Bambu Lab's servers (needs Node.js).
+
+### Release builds
+
+Release builds sign the firmware manifest with an ECDSA P-256 key. Create the key once, outside the repository, and put its public key into `src/xtouch/ota-key.h`:
+
+```bash
+mkdir -p ~/.config/xtouch
+(umask 077 && openssl ecparam -name prime256v1 -genkey -noout -out ~/.config/xtouch/ota-signing-key.pem)
+openssl ec -in ~/.config/xtouch/ota-signing-key.pem -pubout
+```
+
+Then build with the key:
+
+```bash
+XTOUCH_OTA_SIGNING_KEY=$HOME/.config/xtouch/ota-signing-key.pem pio run -e esp32dev
+```
+
+This writes the firmware and the signed `ota.json` / `firmware.json` manifests into `ota/`, `webusb/` and `fw/` of a sibling `../xtouch-bin` checkout, and bumps `version.json`. It needs `esptool.py` on `PATH`. If a release build fails, do not publish `../xtouch-bin`: signing runs after the firmware files are copied.
+
+Back up the key. Screens reject any update that is not signed with the key built into their firmware, so losing it means reflashing every screen over USB.
 
 ## Troubleshooting
 
