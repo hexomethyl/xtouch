@@ -213,7 +213,7 @@ The xtouch screen supports Over-The-Air (OTA) firmware updates, making it easy t
 
 4. **Download and Apply Updates**:
 
-   - If an update is available, the touch screen will automatically download the latest firmware and apply the upgrade. This process is seamless and requires no manual intervention.
+   - If an update is available, the touch screen will automatically download the latest firmware and apply the upgrade. It installs only updates that are signed with the key built into the firmware it is running. This process is seamless and requires no manual intervention.
 
 By enabling OTA updates in the Settings Screen, you ensure that your xtouch screen stays current with the latest software enhancements and bug fixes without the need for manual updates. This convenient feature ensures that you always have access to the best performance and functionality that the device can offer.
 
@@ -221,26 +221,26 @@ By enabling OTA updates in the Settings Screen, you ensure that your xtouch scre
 
 If you prefer to manually update the firmware of your xtouch screen or if OTA updates are not enabled, you can follow this procedure:
 
-1. **Download the Update Firmware File**:
+1. **Download the Update Firmware Files**:
 
-   - Visit the official xtouch sebsite or the designated firmware update source to download the latest firmware update file. Ensure that you download this file with the [firmware.bin](https://github.com/xperiments/xtouch-bin/raw/refs/heads/main/fw/firmware.bin) name.
+   - Get `firmware.bin` and the signed `firmware.json` from the same release. The screen accepts only a `firmware.json` signed with the key built into the firmware it is running. Keep these file names.
 
-2. **Copy the Firmware File to the Root of the SD Card**:
+2. **Copy the Firmware Files to the Root of the SD Card**:
 
    - Insert the SD card into your computer's card reader.
-   - Copy the downloaded firmware update file [firmware.bin](https://github.com/xperiments/xtouch-bin/raw/refs/heads/main/fw/firmware.bin) to the root directory of the SD card. Do not place it in any subdirectories.
+   - Copy `firmware.bin` and `firmware.json` to the root directory of the SD card. Do not place them in any subdirectories.
 
 3. **Reboot the xtouch screen**:
 
-   - Insert the SD card containing the firmware update file into the xtouch screen if it's not already inserted.
+   - Insert the SD card containing the firmware update files into the xtouch screen if it's not already inserted.
 
    - Reboot the touch screen. You can do this by turning it off and then turning it back on.
 
 4. **Apply the Firmware Update**:
 
-   - Once the touch screen has booted up, it will detect the presence of the firmware update file on the SD card.
+   - Once the touch screen has booted up, it will detect the presence of the firmware update files on the SD card.
 
-   - The touch screen will apply the firmware update.
+   - The touch screen checks the signature in `firmware.json` and the hash of `firmware.bin`, then applies the firmware update. If `firmware.json` is missing or the check fails, it shows an error, deletes the update files and starts normally.
 
    - The update process may take a few minutes to complete. Do not turn off the touch screen or remove the SD card during this time.
 

@@ -5,6 +5,8 @@
 #include <Update.h>
 #include <SD.h>
 #include <stdio.h>
+#include "ota-verify.h"
+#include "ota-key.h"
 // #include <semver.h>
 
 struct SemVer
@@ -16,6 +18,8 @@ struct SemVer
 
 bool parseSemVer(const char *version, SemVer &semver)
 {
+    if (version == nullptr)
+        return false;
     int parsed = sscanf(version, "%d.%d.%d", &semver.major, &semver.minor, &semver.patch);
     return parsed == 3;
 }
@@ -79,6 +83,23 @@ void xtouch_firmware_onProgress(size_t currSize, size_t totalSize)
     lv_task_handler();
 }
 
+bool xtouch_firmware_verifyManifest(JsonDocument &manifest)
+{
+    return xtouch_ota_verifySignature(xtouch_ota_public_key, manifest["version"].as<const char *>(), manifest["sha256"].as<const char *>(), manifest["sig"].as<const char *>());
+}
+
+void xtouch_firmware_rejectUpdate(const char *caption)
+{
+    lv_label_set_text(introScreenCaption, caption);
+    lv_timer_handler();
+    lv_task_handler();
+    delay(3000);
+    xtouch_filesystem_deleteFile(SD, xtouch_paths_firmware_ota_json);
+    xtouch_filesystem_deleteFile(SD, xtouch_paths_firmware_manual_json);
+    xtouch_filesystem_deleteFile(SD, xtouch_paths_firmware_ota_fw);
+    ESP.restart();
+}
+
 void xtouch_firmware_checkOnlineFirmwareUpdate(void)
 {
     if (!xTouchConfig.xTouchOTAEnabled)
@@ -96,15 +117,24 @@ void xtouch_firmware_checkOnlineFirmwareUpdate(void)
     {
 
         DynamicJsonDocument doc = xtouch_filesystem_readJson(SD, xtouch_paths_firmware_ota_json);
-        if (xtouch_firmware_semverNeedsUpdate(doc["version"]))
+        if (xtouch_firmware_semverNeedsUpdate(doc["version"].as<const char *>()))
         {
+            if (!xtouch_firmware_verifyManifest(doc))
+            {
+                lv_label_set_text(introScreenCaption, LV_SYMBOL_WARNING " Invalid update signature");
+                lv_timer_handler();
+                lv_task_handler();
+                delay(3000);
+                xtouch_filesystem_deleteFile(SD, xtouch_paths_firmware_ota_json);
+                return;
+            }
 
             lv_label_set_text_fmt(introScreenCaption, LV_SYMBOL_CHARGE " Downloading Update %d%%", 0);
             lv_timer_handler();
             lv_task_handler();
 
             bool xtouch_firmware_hasFirmwareUpdate = downloadFileToSDCard(
-                doc["url"],
+                doc["url"].as<const char *>(),
                 xtouch_paths_firmware_ota_fw,
                 [](int progress)
                 {
@@ -120,7 +150,7 @@ void xtouch_firmware_checkOnlineFirmwareUpdate(void)
                         lv_label_set_text(introScreenCaption, LV_SYMBOL_CHARGE " Verifying Update");
                         break;
                     case 0:
-                        lv_label_set_text(introScreenCaption, LV_SYMBOL_CHARGE " Invalid Update MD5");
+                        lv_label_set_text(introScreenCaption, LV_SYMBOL_CHARGE " Invalid Update Hash");
                         break;
                     case 1:
                         lv_label_set_text(introScreenCaption, LV_SYMBOL_CHARGE " Update Verified");
@@ -129,7 +159,7 @@ void xtouch_firmware_checkOnlineFirmwareUpdate(void)
                     lv_timer_handler();
                     lv_task_handler();
                 },
-                doc["md5"]);
+                doc["sha256"].as<const char *>());
 
             if (xtouch_firmware_hasFirmwareUpdate)
             {
@@ -181,43 +211,77 @@ void xtouch_firmware_checkOnlineFirmwareUpdate(void)
 
 void xtouch_firmware_checkFirmwareUpdate(void)
 {
-
-    if (xtouch_filesystem_exist(SD, xtouch_paths_firmware_ota_fw))
+    if (!xtouch_filesystem_exist(SD, xtouch_paths_firmware_ota_fw))
     {
-        DynamicJsonDocument doc = xtouch_filesystem_readJson(SD, xtouch_paths_firmware_ota_json);
-        File firmware = xtouch_filesystem_open(SD, xtouch_paths_firmware_ota_fw);
-        Update.onProgress(xtouch_firmware_onProgress);
-        Update.begin(firmware.size(), U_FLASH);
-        if (doc.containsKey("md5"))
-        {
-            Update.setMD5(doc["md5"]);
-        }
-        Update.writeStream(firmware);
-        bool updateSucceeded = Update.end();
-        firmware.close();
-
-        if (updateSucceeded)
-        {
-            lv_label_set_text(introScreenCaption, LV_SYMBOL_OK " Update finished");
-            lv_timer_handler();
-            lv_task_handler();
-        }
-        else
-        {
-            lv_label_set_text(introScreenCaption, LV_SYMBOL_WARNING " Update error");
-            lv_timer_handler();
-            lv_task_handler();
-            delay(3000);
-            lv_label_set_text(introScreenCaption, LV_SYMBOL_TRASH " Deleting firmware file");
-            lv_timer_handler();
-            lv_task_handler();
-        }
-
-        xtouch_filesystem_deleteFile(SD, xtouch_paths_firmware_ota_json);
-        xtouch_filesystem_deleteFile(SD, xtouch_paths_firmware_ota_fw);
-
-        delay(2000);
-        ESP.restart();
+        return;
     }
+
+    const char *manifestPath = xtouch_filesystem_exist(SD, xtouch_paths_firmware_ota_json) ? xtouch_paths_firmware_ota_json : xtouch_paths_firmware_manual_json;
+    if (!xtouch_filesystem_exist(SD, manifestPath))
+    {
+        xtouch_firmware_rejectUpdate(LV_SYMBOL_WARNING " Missing firmware.json");
+        return;
+    }
+
+    DynamicJsonDocument manifest = xtouch_filesystem_readJson(SD, manifestPath);
+    if (!xtouch_firmware_verifyManifest(manifest))
+    {
+        xtouch_firmware_rejectUpdate(LV_SYMBOL_WARNING " Invalid update signature");
+        return;
+    }
+
+    File firmware = xtouch_filesystem_open(SD, xtouch_paths_firmware_ota_fw);
+    Update.onProgress(xtouch_firmware_onProgress);
+    bool updateSucceeded = false;
+    if (Update.begin(firmware.size(), U_FLASH))
+    {
+        bool writeOk = false;
+        bool hashOk = false;
+        XTouchSha256 hash;
+        if (xtouch_sha256_begin(&hash))
+        {
+            writeOk = true;
+            uint8_t buf[1024];
+            size_t n;
+            while ((n = firmware.read(buf, sizeof(buf))) > 0)
+            {
+                xtouch_sha256_update(&hash, buf, n);
+                if (Update.write(buf, n) != n)
+                {
+                    writeOk = false;
+                    break;
+                }
+            }
+            char hex[65];
+            const char *expectedSha256 = manifest["sha256"].as<const char *>();
+            hashOk = xtouch_sha256_finishHex(&hash, hex) && expectedSha256 != nullptr && strcmp(hex, expectedSha256) == 0;
+        }
+        updateSucceeded = writeOk && hashOk ? Update.end() : (Update.abort(), false);
+    }
+    firmware.close();
+
+    if (updateSucceeded)
+    {
+        lv_label_set_text(introScreenCaption, LV_SYMBOL_OK " Update finished");
+        lv_timer_handler();
+        lv_task_handler();
+    }
+    else
+    {
+        lv_label_set_text(introScreenCaption, LV_SYMBOL_WARNING " Update error");
+        lv_timer_handler();
+        lv_task_handler();
+        delay(3000);
+        lv_label_set_text(introScreenCaption, LV_SYMBOL_TRASH " Deleting firmware file");
+        lv_timer_handler();
+        lv_task_handler();
+    }
+
+    xtouch_filesystem_deleteFile(SD, xtouch_paths_firmware_ota_json);
+    xtouch_filesystem_deleteFile(SD, xtouch_paths_firmware_manual_json);
+    xtouch_filesystem_deleteFile(SD, xtouch_paths_firmware_ota_fw);
+
+    delay(2000);
+    ESP.restart();
 }
 #endif

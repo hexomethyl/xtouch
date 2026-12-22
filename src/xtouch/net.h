@@ -4,11 +4,15 @@
 #include <WiFi.h>
 #include <WiFiClient.h>
 #include <HTTPClient.h>
-#include <MD5Builder.h>
+#include "ota-verify.h"
 #include "bbl-certs.h"
 
-int downloadFileToSDCard(const char *url, const char *fileName, void (*onProgress)(int) = NULL, void (*onMD5Check)(int) = NULL, const char *otaMD5 = NULL)
+bool downloadFileToSDCard(const char *url, const char *fileName, void (*onProgress)(int) = NULL, void (*onHashCheck)(int) = NULL, const char *expectedSha256 = NULL)
 {
+    if (url == NULL)
+    {
+        return false;
+    }
 
     WiFiClientSecure wifiClient;
     wifiClient.setCACert(xperiments_in);
@@ -23,9 +27,7 @@ int downloadFileToSDCard(const char *url, const char *fileName, void (*onProgres
 
     int httpCode = http.GET();
 
-    // Check for successful HTTP request
     bool success = false;
-    MD5Builder md5Checker;
 
     if (httpCode == HTTP_CODE_OK)
     {
@@ -33,58 +35,77 @@ int downloadFileToSDCard(const char *url, const char *fileName, void (*onProgres
         if (file)
         {
             Stream *response = &http.getStream();
-            int responseTotalSize = http.getSize();
-            int responseSize = 0;
-            int lastProgress = 0;
+            int totalSize = http.getSize();
+            int received = 0;
+            int lastProgress = -1;
+            bool writeOk = true;
 
-            // Define a buffer size (e.g., 512 bytes)
+            XTouchSha256 hash;
+            bool hashing = false;
+            if (expectedSha256 != NULL)
+            {
+                hashing = xtouch_sha256_begin(&hash);
+            }
+
             const int bufferSize = 512;
             uint8_t buffer[bufferSize];
             int bytesRead;
 
             while ((bytesRead = response->readBytes(buffer, bufferSize)) > 0)
             {
-                int progress = (responseSize * 100) / responseTotalSize;
-                if (onProgress && progress != lastProgress)
+                if (file.write(buffer, bytesRead) != (size_t)bytesRead)
                 {
-                    onProgress(progress);
+                    writeOk = false;
+                    break;
                 }
+                if (hashing)
+                {
+                    xtouch_sha256_update(&hash, buffer, bytesRead);
+                }
+                received += bytesRead;
 
-                file.write(buffer, bytesRead);
-                responseSize += bytesRead;
-                lastProgress = progress;
+                if (totalSize > 0)
+                {
+                    int progress = (int)(((int64_t)received * 100) / totalSize);
+                    if (onProgress && progress != lastProgress)
+                    {
+                        onProgress(progress);
+                    }
+                    lastProgress = progress;
+                }
             }
 
             file.close();
-            success = true;
+            success = writeOk && (totalSize <= 0 || received == totalSize);
+
+            if (expectedSha256 != NULL)
+            {
+                if (onHashCheck)
+                {
+                    onHashCheck(-1);
+                }
+                char hex[65];
+                bool hashOk = hashing && xtouch_sha256_finishHex(&hash, hex) && strcmp(hex, expectedSha256) == 0;
+                success = success && hashOk;
+                if (onHashCheck)
+                {
+                    onHashCheck(success ? 1 : 0);
+                }
+            }
         }
         else
         {
             Serial.println("Failed to open file for writing");
         }
-
-        if (otaMD5 != NULL && onMD5Check != NULL)
-        {
-            onMD5Check(-1);
-
-            File fileMD5 = SD.open(fileName, FILE_READ);
-            md5Checker.begin();
-            md5Checker.addStream(fileMD5, fileMD5.size());
-            md5Checker.calculate();
-            fileMD5.close();
-
-            success = strcmp(otaMD5, md5Checker.toString().c_str()) == 0;
-
-            onMD5Check(success);
-        }
-        else
-        {
-            success = true;
-        }
     }
 
     // End the HTTP request
     http.end();
+
+    if (!success)
+    {
+        SD.remove(fileName);
+    }
 
     return success;
 }

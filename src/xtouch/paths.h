@@ -11,5 +11,6 @@ const char *xtouch_paths_touch = "/xtouch/touch.json";
 const char *xtouch_paths_firmware_ota_json = "/xtouch/ota.json";
 const char *xtouch_paths_firmware_ota_file = "https://xperiments.in/xtouch-bin/ota/ota.json";
 const char *xtouch_paths_firmware_ota_fw = "/firmware.bin";
+const char *xtouch_paths_firmware_manual_json = "/firmware.json";
 
 #endif
