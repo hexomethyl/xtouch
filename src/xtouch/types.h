@@ -151,9 +151,13 @@ extern "C"
         bool xTouchTFTInvert;
         char xTouchHost[16];
         char xTouchAccessCode[9];
-        char xTouchSerialNumber[16];
+        char xTouchSerialNumber[17];
         char xTouchPrinterModel[32];
         char xTouchPrinterName[32];
+        char xTouchSSID[33];
+        char xTouchWifiPassword[65];
+        int xTouchWifiTimeout;
+        int xTouchColdbootTimeout;
         int xTouchBacklightLevel;
         int xTouchTFTOFFValue;
         bool xTouchWakeOnPrint;

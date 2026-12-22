@@ -26,12 +26,11 @@ void xtouch_coldboot_check()
 {
     if (rtc_get_reset_reason(0) == POWERON_RESET)
     {
-        DynamicJsonDocument config = xtouch_load_config();
-        int coldbootTimeout = config.containsKey("coldboot") ? config["coldboot"].as<int>() : 5000;
+        xtouch_load_config();
         lv_label_set_text(introScreenCaption, LV_SYMBOL_POWER);
         lv_obj_set_style_text_color(introScreenCaption, lv_color_hex(0x555555), LV_PART_MAIN | LV_STATE_DEFAULT);
         lv_timer_handler();
-        delay(coldbootTimeout);
+        delay(xTouchConfig.xTouchColdbootTimeout);
     }
 }
 

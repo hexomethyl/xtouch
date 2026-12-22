@@ -130,6 +130,7 @@ Before beginning, ensure you have the following:
    - Visit: **[https://xperiments.in/xtouch-bin/localOnly.html](https://xperiments.in/xtouch-bin/localOnly.html)**
    - Fill in the required information (WiFi SSID, Password, and your BambuLab account details).
    - Download the `xtouch.json` file and place it on the **root of the SD card**.
+   - After the screen first connects to your WiFi and to your printer, it moves the WiFi password (`pwd`) and the printer access code (`mqtt.accessCode`) into its internal storage and removes them from `xtouch.json`. To change either value later, add the key back to `xtouch.json` with the new value.
 
 ## No Chrome extensions, token logins, or cloud provisioning are needed anymore!
 

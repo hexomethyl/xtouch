@@ -5,24 +5,24 @@
 
 bool xtouch_wifi_setup()
 {
-    DynamicJsonDocument wifiConfig = xtouch_load_config();
-    if (wifiConfig.isNull() || !wifiConfig.containsKey("ssid") || !wifiConfig.containsKey("pwd"))
+    XTouchConfigStatus configStatus = xtouch_load_config();
+    if (configStatus != XTOUCH_CONFIG_OK)
     {
-        lv_label_set_text(introScreenCaption, wifiConfig.isNull() ? LV_SYMBOL_SD_CARD " Missing provisioning.json" : LV_SYMBOL_WARNING " Inaccurate provisioning.json");
+        const char *caption = LV_SYMBOL_WARNING " Invalid xtouch.json";
+        if (configStatus == XTOUCH_CONFIG_MISSING_FILE)
+            caption = LV_SYMBOL_SD_CARD " Missing xtouch.json";
+        else if (configStatus == XTOUCH_CONFIG_MISSING_SECRETS)
+            caption = LV_SYMBOL_WARNING " Add pwd/accessCode to xtouch.json";
+        lv_label_set_text(introScreenCaption, caption);
         lv_obj_set_style_text_color(introScreenCaption, lv_color_hex(0xFF0000), LV_PART_MAIN | LV_STATE_DEFAULT);
         lv_timer_handler();
         lv_task_handler();
         return false;
     }
 
-    String ssidB64String = wifiConfig["ssid"].as<const char *>();
-    String ssidPWDString = wifiConfig["pwd"].as<const char *>();
-
-    int timeout = wifiConfig.containsKey("timeout") ? wifiConfig["timeout"].as<int>() : 3000;
-
     WiFi.persistent(false);
     WiFi.mode(WIFI_STA);
-    WiFi.begin(ssidB64String.c_str(), ssidPWDString.c_str());
+    WiFi.begin(xTouchConfig.xTouchSSID, xTouchConfig.xTouchWifiPassword);
     ConsoleInfo.println(F("[XTOUCH][CONNECTION] Connecting to WiFi .."));
 
     lv_label_set_text(introScreenCaption, LV_SYMBOL_WIFI " Connecting");
@@ -30,7 +30,7 @@ bool xtouch_wifi_setup()
     lv_timer_handler();
     lv_task_handler();
 
-    delay(timeout);
+    delay(xTouchConfig.xTouchWifiTimeout);
     wl_status_t status = WiFi.status();
     const char *statusText = "";
     lv_color_t statusColor = lv_color_hex(0x555555);
@@ -88,6 +88,7 @@ bool xtouch_wifi_setup()
     }
 
     WiFi.setTxPower(WIFI_POWER_19_5dBm); // https://github.com/G6EJD/ESP32-8266-Adjust-WiFi-RF-Power-Output/blob/main/README.md
+    xtouch_config_commitSecret(XTOUCH_SECRET_WIFI_PASSWORD);
 
     delay(1000);
     lv_label_set_text(introScreenCaption, LV_SYMBOL_WIFI " Connected");

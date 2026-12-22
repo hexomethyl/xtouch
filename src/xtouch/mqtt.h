@@ -43,7 +43,6 @@ void xtouch_mqtt_sendMsg(XTOUCH_MESSAGE message, unsigned long long data = 0)
 
 void xtouch_mqtt_topic_setup()
 {
-    DynamicJsonDocument mqttConfig = xtouch_load_config();
     String xtouch_device_topic = String("device/") + xTouchConfig.xTouchSerialNumber;
     xtouch_mqtt_request_topic = xtouch_device_topic + String("/request");
     xtouch_mqtt_report_topic = xtouch_device_topic + String("/report");
@@ -754,6 +753,7 @@ void xtouch_mqtt_connect()
         if (xtouch_pubSubClient.connect(clientId.c_str(), "bblp", xTouchConfig.xTouchAccessCode))
         {
             ConsoleInfo.println(F("[XTouch][MQTT] ---- CONNECTED ----"));
+            xtouch_config_commitSecret(XTOUCH_SECRET_ACCESS_CODE);
 
             xtouch_pubSubClient.subscribe(xtouch_mqtt_report_topic.c_str());
             xtouch_device_pushall();
