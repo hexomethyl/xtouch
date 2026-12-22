@@ -7,6 +7,8 @@ Import("env")
 
 env = DefaultEnvironment()
 
+OTA_SIGNING_KEY_ENV = "XTOUCH_OTA_SIGNING_KEY"
+
 
 def calculate_md5_and_size(file_path):
     # Create an MD5 hash object
@@ -146,6 +148,10 @@ def post_build_merge_bin(version):
 
 
 def post_build_action(source, target, env):
+    key_path = os.environ.get(OTA_SIGNING_KEY_ENV)
+    if not key_path:
+        print(f"XTOUCH POSTBUILD: {OTA_SIGNING_KEY_ENV} not set, skipping release publishing")
+        return
 
     with open("version.json", "r") as version_file:
         version_data = json.load(version_file)
