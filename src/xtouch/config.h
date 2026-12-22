@@ -7,15 +7,15 @@
 
 /*
 {
-  "ssid": "xperiments-2.4G",
-  "pwd": "viernes13",
+  "ssid": "<wifi ssid>",
+  "pwd": "<wifi password>",
   "timeout": "3000",
   "coldboot": "5000",
   "mqtt": {
-    "host": "192.168.0.18",
-    "accessCode": "24660910",
-    "serialNumber": "01S00C342600288",
-    "printerModel": "P1P"
+    "host": "<printer ip>",
+    "accessCode": "<printer access code>",
+    "serialNumber": "<printer serial>",
+    "printerModel": "<model code, e.g. P1P>"
   }
 }
 */
