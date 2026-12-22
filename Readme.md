@@ -131,6 +131,7 @@ Before beginning, ensure you have the following:
    - Fill in the required information (WiFi SSID, Password, and your BambuLab account details).
    - Download the `xtouch.json` file and place it on the **root of the SD card**.
    - After the screen first connects to your WiFi and to your printer, it moves the WiFi password (`pwd`) and the printer access code (`mqtt.accessCode`) into its internal storage and removes them from `xtouch.json`. To change either value later, add the key back to `xtouch.json` with the new value.
+   - The screen checks the printer's TLS certificate. If it shows **Printer TLS check failed**, you can turn the check off by adding `"insecureTls": true` to the `mqtt` section of `xtouch.json`. Do this only on a network you trust.
 
 ## No Chrome extensions, token logins, or cloud provisioning are needed anymore!
 

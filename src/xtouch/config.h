@@ -13,10 +13,10 @@
 {
   "ssid": "<wifi ssid>", "pwd": "<wifi password>", "timeout": 3000, "coldboot": 5000,
   "mqtt": { "host": "<printer ip>", "accessCode": "<printer access code>", "serialNumber": "<printer serial>",
-            "printerModel": "<model code, e.g. C11>" }
+            "printerModel": "<model code, e.g. C11>", "insecureTls": false }
 }
 "pwd" and "mqtt.accessCode" move to NVS (namespace "xtouch") and are removed from the file once a WiFi / printer
-connection using them succeeds.
+connection using them succeeds. "mqtt.insecureTls": true (JSON boolean) skips printer certificate verification.
 */
 
 #define XTOUCH_CONFIG_NVS_NAMESPACE "xtouch"
@@ -45,6 +45,7 @@ XTouchConfigStatus xtouch_load_config()
 {
     xTouchConfig.xTouchWifiTimeout = 3000;
     xTouchConfig.xTouchColdbootTimeout = 5000;
+    xTouchConfig.xTouchInsecureTls = false;
     xtouch_config_pendingWifiPassword = false;
     xtouch_config_pendingAccessCode = false;
 
@@ -66,6 +67,8 @@ XTouchConfigStatus xtouch_load_config()
         !xtouch_copyStringChecked(xTouchConfig.xTouchSerialNumber, mqtt["serialNumber"].as<const char *>(), 1) ||
         !xtouch_copyStringChecked(xTouchConfig.xTouchPrinterModel, mqtt["printerModel"].as<const char *>(), 1))
         return XTOUCH_CONFIG_INVALID;
+
+    xTouchConfig.xTouchInsecureTls = mqtt["insecureTls"].is<bool>() && mqtt["insecureTls"].as<bool>();
 
     bool fromFilePwd = !config["pwd"].isNull();
     bool fromFileCode = !mqtt["accessCode"].isNull();

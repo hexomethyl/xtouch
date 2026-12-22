@@ -3,6 +3,7 @@
 
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
+#include "mbedtls/x509.h"
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 #include "ui/ui_msgs.h"
@@ -732,6 +733,32 @@ void xtouch_mqtt_onMqttReady()
     xtouch_mqtt_firstConnectionDone = true;
 }
 
+enum XTouchTlsResult
+{
+    XTOUCH_TLS_OK,
+    XTOUCH_TLS_CERT_REJECTED,
+    XTOUCH_TLS_FAILED
+};
+
+// Opens the TLS session itself so the printer certificate is checked against the BBL CAs with the printer
+// serial as the expected name; PubSubClient then reuses the connected client.
+XTouchTlsResult xtouch_mqtt_tlsConnect()
+{
+    IPAddress printerIp;
+    if (!WiFi.hostByName(xTouchConfig.xTouchHost, printerIp))
+    {
+        ConsoleError.println(F("[XTouch][MQTT] Printer host lookup failed"));
+        return XTOUCH_TLS_FAILED;
+    }
+    const char *caBundle = xTouchConfig.xTouchInsecureTls ? NULL : bbl_printer_ca;
+    if (xtouch_wiFiClientSecure.connect(printerIp, 8883, xTouchConfig.xTouchSerialNumber, caBundle, NULL, NULL))
+        return XTOUCH_TLS_OK;
+    char tlsError[96] = "";
+    int tlsErrorCode = xtouch_wiFiClientSecure.lastError(tlsError, sizeof(tlsError));
+    ConsoleError.printf("[XTouch][MQTT] TLS connect failed: %d %s\n", tlsErrorCode, tlsError);
+    return tlsErrorCode == MBEDTLS_ERR_X509_CERT_VERIFY_FAILED ? XTOUCH_TLS_CERT_REJECTED : XTOUCH_TLS_FAILED;
+}
+
 void xtouch_mqtt_connect()
 {
 
@@ -750,80 +777,97 @@ void xtouch_mqtt_connect()
     while (!xtouch_pubSubClient.connected())
     {
         String clientId = "XTOUCH-CLIENT-" + String(xtouch_mqtt_generateRandomKey(16));
-        if (xtouch_pubSubClient.connect(clientId.c_str(), "bblp", xTouchConfig.xTouchAccessCode))
+        int state = MQTT_CONNECT_FAILED;
+        XTouchTlsResult tlsResult = xtouch_mqtt_tlsConnect();
+        if (tlsResult == XTOUCH_TLS_CERT_REJECTED)
         {
-            ConsoleInfo.println(F("[XTouch][MQTT] ---- CONNECTED ----"));
-            xtouch_config_commitSecret(XTOUCH_SECRET_ACCESS_CODE);
-
-            xtouch_pubSubClient.subscribe(xtouch_mqtt_report_topic.c_str());
-            xtouch_device_pushall();
-            xtouch_device_get_version();
-            xtouch_mqtt_onMqttReady();
-            xtouch_mqtt_lastPushStatus = millis();
-            break;
-        }
-        else
-        {
-            ConsoleError.printf("[XTouch][MQTT] ---- CONNECTION FAIL ----: %d\n", xtouch_pubSubClient.state());
-
-            switch (xtouch_pubSubClient.state())
+            if (!xtouch_mqtt_firstConnectionDone)
             {
+                lv_label_set_text(introScreenCaption, LV_SYMBOL_WARNING " Printer TLS check failed");
+                lv_timer_handler();
+                lv_task_handler();
+                delay(3000);
+                lv_label_set_text(introScreenCaption, LV_SYMBOL_REFRESH " REBOOTING");
+                lv_timer_handler();
+                lv_task_handler();
+            }
+            ESP.restart();
+        }
+        if (tlsResult == XTOUCH_TLS_OK)
+        {
+            if (xtouch_pubSubClient.connect(clientId.c_str(), "bblp", xTouchConfig.xTouchAccessCode))
+            {
+                ConsoleInfo.println(F("[XTouch][MQTT] ---- CONNECTED ----"));
+                xtouch_config_commitSecret(XTOUCH_SECRET_ACCESS_CODE);
 
-            case -4: // MQTT_CONNECTION_TIMEOUT
-                xtouch_mqtt_connection_timeout_count--;
-                if (xtouch_mqtt_connection_timeout_count == 0)
+                xtouch_pubSubClient.subscribe(xtouch_mqtt_report_topic.c_str());
+                xtouch_device_pushall();
+                xtouch_device_get_version();
+                xtouch_mqtt_onMqttReady();
+                xtouch_mqtt_lastPushStatus = millis();
+                break;
+            }
+            state = xtouch_pubSubClient.state();
+        }
+        ConsoleError.printf("[XTouch][MQTT] ---- CONNECTION FAIL ----: %d\n", state);
+
+        switch (state)
+        {
+
+        case -4: // MQTT_CONNECTION_TIMEOUT
+            xtouch_mqtt_connection_timeout_count--;
+            if (xtouch_mqtt_connection_timeout_count == 0)
+            {
+                ESP.restart();
+            }
+            break;
+        case -2: // MQTT_CONNECT_FAILED
+
+            if (!xtouch_mqtt_firstConnectionDone)
+            {
+                xtouch_mqtt_connection_fail_count--;
+                if (xtouch_mqtt_connection_fail_count == 0)
                 {
+                    if (!xtouch_mqtt_firstConnectionDone)
+                    {
+                        lv_label_set_text(introScreenCaption, LV_SYMBOL_WARNING " MQTT ERROR");
+                        lv_timer_handler();
+                        lv_task_handler();
+                        delay(3000);
+                        lv_label_set_text(introScreenCaption, LV_SYMBOL_REFRESH " REBOOTING");
+                        lv_timer_handler();
+                        lv_task_handler();
+                    }
                     ESP.restart();
                 }
-                break;
-            case -2: // MQTT_CONNECT_FAILED
+            }
+            break;
+        case -3: // MQTT_CONNECTION_LOST
+        case -1: // MQTT_DISCONNECTED
 
-                if (!xtouch_mqtt_firstConnectionDone)
-                {
-                    xtouch_mqtt_connection_fail_count--;
-                    if (xtouch_mqtt_connection_fail_count == 0)
-                    {
-                        if (!xtouch_mqtt_firstConnectionDone)
-                        {
-                            lv_label_set_text(introScreenCaption, LV_SYMBOL_WARNING " MQTT ERROR");
-                            lv_timer_handler();
-                            lv_task_handler();
-                            delay(3000);
-                            lv_label_set_text(introScreenCaption, LV_SYMBOL_REFRESH " REBOOTING");
-                            lv_timer_handler();
-                            lv_task_handler();
-                        }
-                        ESP.restart();
-                    }
-                }
-                break;
-            case -3: // MQTT_CONNECTION_LOST
-            case -1: // MQTT_DISCONNECTED
+            break;
+        case 1: // MQTT BAD_PROTOCOL
+        case 2: // MQTT BAD_CLIENT_ID
+        case 3: // MQTT UNAVAILABLE
+        case 4: // MQTT BAD_CREDENTIALS
+        case 5: // MQTT UNAUTHORIZED
+            if (!xtouch_mqtt_firstConnectionDone)
+            {
+                lv_label_set_text(introScreenCaption, LV_SYMBOL_WARNING " MQTT ERROR");
+                lv_timer_handler();
+                lv_task_handler();
+                delay(3000);
+                lv_label_set_text(introScreenCaption, LV_SYMBOL_REFRESH " REBOOTING");
+                lv_timer_handler();
+                lv_task_handler();
+            }
+            // cloud.clearDeviceList();
+            // cloud.clearPairList();
+            // cloud.clearTokens();
+            ESP.restart();
 
-                break;
-            case 1: // MQTT BAD_PROTOCOL
-            case 2: // MQTT BAD_CLIENT_ID
-            case 3: // MQTT UNAVAILABLE
-            case 4: // MQTT BAD_CREDENTIALS
-            case 5: // MQTT UNAUTHORIZED
-                if (!xtouch_mqtt_firstConnectionDone)
-                {
-                    lv_label_set_text(introScreenCaption, LV_SYMBOL_WARNING " MQTT ERROR");
-                    lv_timer_handler();
-                    lv_task_handler();
-                    delay(3000);
-                    lv_label_set_text(introScreenCaption, LV_SYMBOL_REFRESH " REBOOTING");
-                    lv_timer_handler();
-                    lv_task_handler();
-                }
-                // cloud.clearDeviceList();
-                // cloud.clearPairList();
-                // cloud.clearTokens();
-                ESP.restart();
-
-                break;
-            };
-        }
+            break;
+        };
         lv_timer_handler();
         lv_task_handler();
         delay(32);
@@ -842,7 +886,11 @@ void xtouch_mqtt_setup()
     xtouch_wiFiClientSecure.flush();
     xtouch_wiFiClientSecure.stop();
 
-    xtouch_wiFiClientSecure.setInsecure();
+    if (xTouchConfig.xTouchInsecureTls)
+    {
+        ConsoleInfo.println(F("[XTouch][MQTT] Printer certificate verification disabled (insecureTls)"));
+        xtouch_wiFiClientSecure.setInsecure();
+    }
 
     xtouch_pubSubClient.setServer(xTouchConfig.xTouchHost, 8883);
     xtouch_pubSubClient.setBufferSize(2048); // 2KB for mqtt message JWT output

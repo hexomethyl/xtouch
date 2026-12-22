@@ -158,6 +158,7 @@ extern "C"
         char xTouchWifiPassword[65];
         int xTouchWifiTimeout;
         int xTouchColdbootTimeout;
+        bool xTouchInsecureTls;
         int xTouchBacklightLevel;
         int xTouchTFTOFFValue;
         bool xTouchWakeOnPrint;
