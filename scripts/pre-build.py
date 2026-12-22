@@ -18,7 +18,10 @@ def is_pio_build():
 
 
 if is_pio_build() == True:
-    print(f"XTOUCH PREBUILD")
-    result = subprocess.run(['node', 'scripts/download-errors.js'],
-                            text=True, check=True, capture_output=True)
-    print(result.stdout)
+    if os.environ.get("XTOUCH_REFRESH_ERRORS") == "1":
+        print(f"XTOUCH PREBUILD")
+        result = subprocess.run(['node', 'scripts/download-errors.js'],
+                                text=True, check=True, capture_output=True)
+        print(result.stdout)
+    else:
+        print("XTOUCH PREBUILD: using committed src/xtouch/bbl/bbl-errors.* (set XTOUCH_REFRESH_ERRORS=1 to refresh)")
