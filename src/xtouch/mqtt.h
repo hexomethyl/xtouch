@@ -690,6 +690,12 @@ void xtouch_mqtt_parseMessage(char *topic, byte *payload, unsigned int length, b
 
 void xtouch_pubSubClient_streamCallback(char *topic, byte *payload, unsigned int length)
 {
+    if (stream.overflowed())
+    {
+        ConsoleError.println(F("[XTouch][MQTT] Message too large, dropped"));
+        stream.flush();
+        return;
+    }
     xtouch_mqtt_parseMessage(topic, (byte *)stream.get_buffer(), stream.current_length(), 0);
 
     if (stream.includes("\"ams\""))

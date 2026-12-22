@@ -7,49 +7,55 @@
 XtouchAutoGrowBufferStream::XtouchAutoGrowBufferStream()
 {
     this->_len = 0;
+    this->_overflowed = false;
     this->_buffer = (char*)malloc(BUFFER_INCREMENTS); // Allocate initial buffer
+    this->buffer_size = this->_buffer ? BUFFER_INCREMENTS : 0;
+    if (this->_buffer)
+        this->_buffer[0] = '\0';
 }
 
 
 bool XtouchAutoGrowBufferStream::includes(const char* target) {
-  return strstr(this->_buffer, target) != nullptr;
+  return this->_buffer != NULL && strstr(this->_buffer, target) != nullptr;
 }
 
 // Write a byte to the buffer
 size_t XtouchAutoGrowBufferStream::write(uint8_t byte) {
-    // Check if there is enough space in the buffer
-    if (this->_len + 1 > this->buffer_size) {
-        // If not enough space, grow the buffer
-        auto tmp = (char*)realloc(this->_buffer, this->buffer_size + BUFFER_INCREMENTS);
-
-        // Check if the buffer growing operation was successful
-        if (tmp == NULL) {
-            // Print an error message if buffer growth fails due to memory error
+    if (this->_len + 1 >= XTOUCH_STREAM_MAX_SIZE)
+    {
+        this->_overflowed = true;
+        return 0;
+    }
+    if (this->_len + 2 > this->buffer_size) // room for this byte and the trailing NUL
+    {
+        auto tmp = (char *)realloc(this->_buffer, this->buffer_size + BUFFER_INCREMENTS);
+        if (tmp == NULL)
+        {
             Serial.println("Failed to grow buffer");
-            return 0; // Indicate failure to write
+            this->_overflowed = true;
+            return 0;
         }
-
-        // Update the buffer pointer and size after successful growth
         this->_buffer = tmp;
         this->buffer_size += BUFFER_INCREMENTS;
     }
-
-    // Write the byte to the buffer at the current position
-    this->_buffer[this->_len] = byte;
-
-    // Increment the buffer length to reflect the added byte
-    this->_len++;
-
-    // Return the number of bytes written (always 1 in this case)
+    this->_buffer[this->_len++] = byte;
+    this->_buffer[this->_len] = '\0';
     return 1;
 }
 
 // Flush the buffer, resetting its length and potentially shrinking it
 void XtouchAutoGrowBufferStream::flush() {
-  this->_len=0;
+  this->_len = 0;
+  this->_overflowed = false;
   // Shrink the buffer
-  this->_buffer = (char*)realloc(this->_buffer, BUFFER_INCREMENTS);
-  this->buffer_size = BUFFER_INCREMENTS;
+  auto tmp = (char *)realloc(this->_buffer, BUFFER_INCREMENTS);
+  if (tmp != NULL)
+  {
+    this->_buffer = tmp;
+    this->buffer_size = BUFFER_INCREMENTS;
+  }
+  if (this->_buffer != NULL)
+    this->_buffer[0] = '\0';
 }
 
 // Dummy read method (not implemented)
