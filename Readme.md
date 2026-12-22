@@ -273,11 +273,11 @@ A normal build changes no tracked files. Set `XTOUCH_REFRESH_ERRORS=1` to regene
 
 ### Release builds
 
-Release builds sign the firmware manifest with an ECDSA P-256 key. Create the key once, outside the repository, and put its public key into `src/xtouch/ota-key.h`:
+Release builds sign the firmware manifest with an ECDSA P-256 key. Create the key once, outside the repository, and put its public key into `src/xtouch/ota-key.h`. The commands below keep an existing key, because screens reject updates signed with any other key:
 
 ```bash
 mkdir -p ~/.config/xtouch
-(umask 077 && openssl ecparam -name prime256v1 -genkey -noout -out ~/.config/xtouch/ota-signing-key.pem)
+[ -f ~/.config/xtouch/ota-signing-key.pem ] || (umask 077 && openssl ecparam -name prime256v1 -genkey -noout -out ~/.config/xtouch/ota-signing-key.pem)
 openssl ec -in ~/.config/xtouch/ota-signing-key.pem -pubout
 ```
 
