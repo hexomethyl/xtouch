@@ -640,7 +640,8 @@ void xtouch_mqtt_parseMessage(char *topic, byte *payload, unsigned int length, b
             else if (command == "gcode_line")
             {
                 ConsoleDebug.println(F("[XTouch][MQTT] gcode_line ack"));
-                ConsoleDebug.println(String((char *)payload));
+                ConsoleDebug.write(payload, length);
+                ConsoleDebug.println();
             }
 
             // project_file
