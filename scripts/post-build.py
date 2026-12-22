@@ -2,12 +2,14 @@ import json
 import subprocess
 import os
 import hashlib
+import base64
 
 Import("env")
 
 env = DefaultEnvironment()
 
 OTA_SIGNING_KEY_ENV = "XTOUCH_OTA_SIGNING_KEY"
+OTA_SIGNATURE_DOMAIN = "xtouch-fw-v1"
 
 
 def calculate_md5_and_size(file_path):
@@ -79,22 +81,40 @@ def post_build_increment_semver(json_file, bump_type="patch"):
         json.dump(data, f, indent=2)
 
 
-def post_build_create_ota_json(version_value):
+def calculate_sha256(file_path):
+    sha256_hash = hashlib.sha256()
+    with open(file_path, "rb") as file:
+        for chunk in iter(lambda: file.read(4096), b""):
+            sha256_hash.update(chunk)
+    return sha256_hash.hexdigest()
 
-    md5, size = calculate_md5_and_size(
-        f"../xtouch-bin/ota/xtouch.{version_value}.bin")
-    ota = {
+
+def sign_firmware(version_value, sha256_hex, key_path):
+    message = f"{OTA_SIGNATURE_DOMAIN}:{version_value}:{sha256_hex}".encode()
+    result = subprocess.run(["openssl", "dgst", "-sha256", "-sign", key_path],
+                            input=message, capture_output=True, check=True)
+    return base64.b64encode(result.stdout).decode("ascii")
+
+
+def post_build_create_ota_json(version_value, key_path):
+
+    firmware_path = f"../xtouch-bin/ota/xtouch.{version_value}.bin"
+    md5, size = calculate_md5_and_size(firmware_path)
+    sha256_hex = calculate_sha256(firmware_path)
+    manifest = {
         "version": version_value,
-        "url": f"http://xperiments.in/xtouch-bin/ota/xtouch.{version_value}.bin",
+        "url": f"https://xperiments.in/xtouch-bin/ota/xtouch.{version_value}.bin",
         "md5": md5,
+        "sha256": sha256_hex,
+        "sig": sign_firmware(version_value, sha256_hex, key_path),
     }
 
-    # Serialize the webusb_manifest as a JSON string
-    ota_serialized = json.dumps(ota, indent=2)
+    manifest_serialized = json.dumps(manifest, indent=2)
 
-    # If you want to save it to a file, you can do:
     with open("../xtouch-bin/ota/ota.json", "w") as ota_file:
-        ota_file.write(ota_serialized)
+        ota_file.write(manifest_serialized)
+    with open("../xtouch-bin/fw/firmware.json", "w") as firmware_manifest_file:
+        firmware_manifest_file.write(manifest_serialized)
 
 
 def post_build_manifest(version_value):
@@ -161,7 +181,7 @@ def post_build_action(source, target, env):
     delete_bin_files("../xtouch-bin/webusb")
     post_build_manifest(version_value)
     post_build_copy_ota_fw(version_value)
-    post_build_create_ota_json(version_value)
+    post_build_create_ota_json(version_value, key_path)
     post_build_merge_bin(version_value)
 
     post_build_increment_semver("version.json", bump_type="patch")
