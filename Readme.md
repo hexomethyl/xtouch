@@ -258,7 +258,15 @@ By following these steps, you can manually update the firmware of your xtouch sc
 
 ## Building from Source
 
-You need [PlatformIO Core](https://docs.platformio.org/en/latest/core/installation/index.html). The platform and every library are pinned in `platformio.ini`.
+You need Python 3.12. `requirements.txt` pins [PlatformIO Core](https://docs.platformio.org/en/latest/core/installation/index.html) and each of its Python dependencies by version and SHA-256. Install them into a virtual environment:
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/pip install --require-hashes --only-binary :all: -r requirements.txt
+. .venv/bin/activate
+```
+
+On Apple Silicon Macs PlatformIO also needs `chardet`, which `requirements.txt` does not pin; install `platformio==6.2.0` with pip there instead. The platform and every library are pinned in `platformio.ini`.
 
 ```bash
 pio pkg install -e esp32dev
