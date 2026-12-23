@@ -14,7 +14,7 @@ This fork fixes the following issues, found in [xperiments-in/xtouch](https://gi
 | Missing keys in `xtouch.json` crashed the screen, and values were copied without length checks. | Every field is checked for presence and length, and the screen says whether the file is missing, invalid or lacks secrets. |
 | Every screen connected with the same MQTT client ID, so screens disconnected each other. | A random client ID per connection. |
 | The legacy `xtouch28/` Chrome extension read all cookies and posted the cloud token and WiFi password over HTTP. | Removed. |
-| The platform and libraries were unpinned, and every build re-downloaded and rewrote tracked error tables. | The platform and libraries are pinned; the error tables refresh only with `XTOUCH_REFRESH_ERRORS=1`. |
+| The platform and libraries were unpinned, every build re-downloaded and rewrote tracked error tables, and every package install pip-installed esptool's Python dependencies by version range. | PlatformIO Core and its Python dependencies (`requirements.txt`), the platform, toolchain, framework, tools and libraries (`platformio.ini`, `platformio-lock.json`), esptool's Python dependencies and CI's actions are pinned by exact version and by SHA-256 or git commit. CI checks every PlatformIO package against the lock before PlatformIO loads it and fails on anything unlocked. The error tables refresh only with `XTOUCH_REFRESH_ERRORS=1`. |
 
 ## Limits
 
@@ -22,3 +22,4 @@ This fork fixes the following issues, found in [xperiments-in/xtouch](https://gi
 - OTA updates come from this fork's GitHub releases (`src/xtouch/paths.h`). Their TLS connections trust only the roots in `src/xtouch/ota-certs.h`; the signature, not TLS, authenticates updates. If GitHub moves to a CA outside that list, boot shows "Failed to download update" until a release with updated roots is installed from the SD card (see [Standard Firmware Update](../Readme.md#standard-firmware-update)). Forks must change both `paths.h` and `ota-key.h`.
 - If one `xtouch.json` is shared between several screens, the first screen removes the secrets from it. The other screens need a fresh copy.
 - Serial debug logging stays on. It needs physical access and never prints `pwd` or `accessCode`.
+- The GitHub-hosted runner image (`ubuntu-24.04`) is pinned by name only, and so is what it provides: the Python 3.12 patch release, gcc for the host tests, git, OpenSSL and the GitHub CLI. Git libraries are pinned by commit, which git hashes with SHA-1.

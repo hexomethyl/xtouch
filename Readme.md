@@ -266,7 +266,9 @@ python3.12 -m venv .venv
 . .venv/bin/activate
 ```
 
-On Apple Silicon Macs PlatformIO also needs `chardet`, which `requirements.txt` does not pin; install `platformio==6.2.0` with pip there instead. The platform and every library are pinned in `platformio.ini`.
+On Apple Silicon Macs PlatformIO also needs `chardet`, which `requirements.txt` does not pin; install `platformio==6.2.0` with pip there instead.
+
+`platformio.ini` pins the platform and every library to an exact version or a git commit. `platformio-lock.json` adds the SHA-256 of every PlatformIO registry package a build installs: the platforms, toolchain, framework, tools, registry libraries and the Python packages esptool needs.
 
 ```bash
 pio pkg install -e esp32dev
@@ -278,6 +280,12 @@ pio test -e native                # host unit tests
 ```
 
 A normal build changes no tracked files. Set `XTOUCH_REFRESH_ERRORS=1` to regenerate `src/xtouch/bbl/bbl-errors.*` from Bambu Lab's servers (needs Node.js).
+
+CI runs `python3 scripts/pio-lock.py install` before `pio pkg install`, so every archive is checked against the lock before PlatformIO runs any of its code. `python3 scripts/pio-lock.py verify` then fails the job if anything installed before or during the build is not locked. Both expect a PlatformIO core directory that only this project uses; to run them locally, point `PLATFORMIO_CORE_DIR` at an empty directory first.
+
+### Updating dependencies
+
+To update a PlatformIO package, change its version or commit in `platformio.ini` and run `python3 scripts/pio-lock.py update`. It repeats CI's PlatformIO steps in a temporary core directory, which takes a few minutes, and rewrites `platformio-lock.json` from what they installed. Build and test, then commit `platformio.ini` together with `platformio-lock.json`. A new PlatformIO Core version in `requirements.txt` also needs `update`: CI fails until the lock matches it.
 
 ### Release builds
 

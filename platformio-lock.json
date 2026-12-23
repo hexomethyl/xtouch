@@ -1,0 +1,571 @@
+{
+  "platformio": "6.2.0",
+  "packages": [
+    {
+      "type": "platform",
+      "owner": "platformio",
+      "name": "espressif32",
+      "id": 8026,
+      "version": "6.13.0",
+      "envs": [
+        "esp32dev"
+      ],
+      "files": [
+        {
+          "system": "*",
+          "sha256": "5d1032b43828773ba87cf2e509432202c0bfe64f7304b58c9d669f13b116c6e0",
+          "download_url": "https://dl.registry.piolabs.com/download/platformio/platform/espressif32/6.13.0/espressif32-6.13.0.tar.gz"
+        }
+      ]
+    },
+    {
+      "type": "platform",
+      "owner": "platformio",
+      "name": "native",
+      "id": 8014,
+      "version": "1.2.1",
+      "envs": [
+        "native"
+      ],
+      "files": [
+        {
+          "system": "*",
+          "sha256": "86e9b2ef958b9a3d96c610c9170768d0cf76efcb6e4a80773a7d9ae5701b8cb3",
+          "download_url": "https://dl.registry.piolabs.com/download/platformio/platform/native/1.2.1/native-1.2.1.tar.gz"
+        }
+      ]
+    },
+    {
+      "type": "tool",
+      "owner": "espressif",
+      "name": "toolchain-xtensa-esp32",
+      "id": 12549,
+      "version": "8.4.0+2021r2-patch5",
+      "envs": [
+        "esp32dev"
+      ],
+      "files": [
+        {
+          "system": [
+            "darwin_arm64"
+          ],
+          "sha256": "c62bc015550d3b1f4209b4afa03c0243144556b8d1a764fae40c8bce9578e103",
+          "download_url": "https://dl.registry.piolabs.com/download/espressif/tool/toolchain-xtensa-esp32/8.4.0+2021r2-patch5/toolchain-xtensa-esp32-darwin_arm64-8.4.0+2021r2-patch5.tar.gz"
+        },
+        {
+          "system": [
+            "darwin_x86_64"
+          ],
+          "sha256": "21e46d3009792b8c4116f2a94a4cb5b8962aded70dd6b1f06d8fbb1936ee8cb6",
+          "download_url": "https://dl.registry.piolabs.com/download/espressif/tool/toolchain-xtensa-esp32/8.4.0+2021r2-patch5/toolchain-xtensa-esp32-darwin_x86_64-8.4.0+2021r2-patch5.tar.gz"
+        },
+        {
+          "system": [
+            "linux_aarch64"
+          ],
+          "sha256": "52c3b9583f0654dfc13c75437034b0cff5883e67241630a4145738fa8652aff6",
+          "download_url": "https://dl.registry.piolabs.com/download/espressif/tool/toolchain-xtensa-esp32/8.4.0+2021r2-patch5/toolchain-xtensa-esp32-linux_aarch64-8.4.0+2021r2-patch5.tar.gz"
+        },
+        {
+          "system": [
+            "linux_armv6l",
+            "linux_armv7l",
+            "linux_armv8l"
+          ],
+          "sha256": "ee8cccf367c8034fd5832eba097dabd3d93ebd01f507dcacc1242162ec867a43",
+          "download_url": "https://dl.registry.piolabs.com/download/espressif/tool/toolchain-xtensa-esp32/8.4.0+2021r2-patch5/toolchain-xtensa-esp32-linux_armv6l-8.4.0+2021r2-patch5.tar.gz"
+        },
+        {
+          "system": [
+            "linux_i686"
+          ],
+          "sha256": "e58c224691dcbfe346bfe463b3030cbae5f0db41788982f4f2c99151d83f27ae",
+          "download_url": "https://dl.registry.piolabs.com/download/espressif/tool/toolchain-xtensa-esp32/8.4.0+2021r2-patch5/toolchain-xtensa-esp32-linux_i686-8.4.0+2021r2-patch5.tar.gz"
+        },
+        {
+          "system": [
+            "linux_x86_64"
+          ],
+          "sha256": "d356109e30ed9cbcfaba5fdee821b188fbc0781f5843aad490e20e9ac7b228dc",
+          "download_url": "https://dl.registry.piolabs.com/download/espressif/tool/toolchain-xtensa-esp32/8.4.0+2021r2-patch5/toolchain-xtensa-esp32-linux_x86_64-8.4.0+2021r2-patch5.tar.gz"
+        },
+        {
+          "system": [
+            "windows_amd64",
+            "windows_arm64"
+          ],
+          "sha256": "abc98e1765139746154dc2927e3438eb7a65478909463210f4b5fb984cee0491",
+          "download_url": "https://dl.registry.piolabs.com/download/espressif/tool/toolchain-xtensa-esp32/8.4.0+2021r2-patch5/toolchain-xtensa-esp32-windows_amd64-8.4.0+2021r2-patch5.tar.gz"
+        },
+        {
+          "system": [
+            "windows_x86"
+          ],
+          "sha256": "ca981770bacd96e3163a04c8ec1cbb6aa2db7f8bd80cb9ae302d9c090a42516e",
+          "download_url": "https://dl.registry.piolabs.com/download/espressif/tool/toolchain-xtensa-esp32/8.4.0+2021r2-patch5/toolchain-xtensa-esp32-windows_x86-8.4.0+2021r2-patch5.tar.gz"
+        }
+      ]
+    },
+    {
+      "type": "tool",
+      "owner": "platformio",
+      "name": "framework-arduinoespressif32",
+      "id": 8070,
+      "version": "3.20017.241212+sha.dcc1105b",
+      "envs": [
+        "esp32dev"
+      ],
+      "files": [
+        {
+          "system": "*",
+          "sha256": "7dbcfb86f9dfd5ecf6c881ed8226239d9ef63f27e1e1a2ddd87a87762e2ffbc9",
+          "download_url": "https://dl.registry.piolabs.com/download/platformio/tool/framework-arduinoespressif32/3.20017.241212+sha.dcc1105b/framework-arduinoespressif32-3.20017.241212+sha.dcc1105b.tar.gz"
+        }
+      ]
+    },
+    {
+      "type": "tool",
+      "owner": "platformio",
+      "name": "tool-esptoolpy",
+      "id": 8161,
+      "version": "2.41100.260830",
+      "envs": [
+        "esp32dev"
+      ],
+      "files": [
+        {
+          "system": "*",
+          "sha256": "0de9971e2949c874387af768e71c4a71c13b63e0242ea931a34ba0a654b56382",
+          "download_url": "https://dl.registry.piolabs.com/download/platformio/tool/tool-esptoolpy/2.41100.260830/tool-esptoolpy-2.41100.260830.tar.gz"
+        }
+      ],
+      "python": [
+        {
+          "name": "bitarray",
+          "version": "3.13.0",
+          "sha256": [
+            "0037a3108b0046b0a0c72848d53951e76b6adcdef08258d1048a96fb5f8c02eb",
+            "006388d03e9e3e14e96a5bd2d3711846265adfded97af22454bc4205861bb0ff",
+            "02b8f7bec17fab048c0c1b0e86eecbebd5bdb01cbcfcc9204aa3556819e1467c",
+            "035e874c2ea864eca681584c8e9e22cf084f2274be11038dd8589f4da512fe81",
+            "03b0bc73a415b5d7f7532fd4d354f431a04c4fc7a708e6bdafe59a9c61c95c41",
+            "0424deaec4a357178efd886cef9aa993ea84ab3613a75bba261ac1cf18451421",
+            "051512c3da66bd74c12eaa3055737e55e3a34845de2d23add735eac2fe7fa398",
+            "069dd8870bc77a621e134a687899de68666c40f9aa07ec3520770e4ff176c0bc",
+            "0a176285cbf99aa3959fd7d3614c93ee720a7abe6511351942c35879d32e0562",
+            "0a735ab95cef0f06ece75ce84544bd44ec24ea953610316fb5e30bba86bb81c9",
+            "0a9de61e3ed6d6e98f0fe92f7809ca4a8ce7a1c5d3e902ada72f7b1d4f5fdcb2",
+            "0bd9b048e88193a99f2c172a8a00a73fd5d362983600be1a65bc82421e9781b7",
+            "0c84494b22c043a7e32b360762807c8c60973f62f406a07c701e988aed4e3f9f",
+            "0ce1e362463d30e1e206bd310a98ce7e0ca06209c9f8411149d7606f43bb6cdf",
+            "0d2a79ba8233b071fc859e25d0aa9b19a290ad65b3f67916fe552f8995a040f5",
+            "0fdacd719445a6e0b296e9e5ca1a77c9f92f4b8cfb4622e83f59f91d53be10e9",
+            "1074d3ea4609fd4ac0c945369596e517b4886d8e38c28c3b738704da8a6b7335",
+            "18f110f3e7c733f3d8683b3417ea6b753a983bdf088adcbf57c9880c0fc8d6ec",
+            "19a6f2d199e1bdae248d82972eab6bd5812de458d01a5341733ffec6b62a3ce2",
+            "1bb627def347b1bebd2e48b6bd961447d3181ef988360c56a73c2b5ff317d402",
+            "1cc384e4c90e039df3c02fb77fdb8c51a0daff90720a15d1b9761270ea39ab34",
+            "1cd3c655ddbe0e00d759744311edbe1b445eef5bcae140d09f91c13d8ad1f91d",
+            "2027f3095eac283e6ce165be6d0aca7067d6a071df19fd53c00442d70fe0b417",
+            "2208f68b0f845330189aab6e5851788c7145fbbfbfd354eb26aa8033e3a28354",
+            "24cfb2d0ad8a241f71fa7c86dfe0d6ff14ca5f89d1503af7f08122fd411de551",
+            "297940bdd3d4e07bdd0d10947f6753d0e9630d6adda8aae170d81fc154fddbb4",
+            "2b70264a3cadf3fe8037a028b3bd5e3e4c116d664965b3ee907012c97cd0adc1",
+            "2cd6dda9bfd4af32a40a2175910b7954c7b5f1bd69324e2335dfd32e5da2d7e7",
+            "311f9b12c73c7e45a33b37862eb1a7fba12de32a7c913a82781699837d029580",
+            "3267e1c644cd368189dfac6397d385c0cf14bab65a499fd6da2c9af5690c33fc",
+            "33cbfb4b7e7aa49f79089294f34ea51a91453f9b241d9cc3e6c2b7d734c9b497",
+            "33e641340038cc2da0e731c59e5b1352ec280be9c5a5530440a0edb9f60c7af9",
+            "348ad774bf68d34ae048498c28a9dd9d27235040afa0214e31cda6d797d94258",
+            "35cd3c9c9dfc6f138d978c7082f983bf00681b778bfbf95436fa5018d008d173",
+            "37c0d1be69c58f2e638f238720cf9541be0e593e6e258efaa70839f4a6f01302",
+            "37fe23cfc3ff700b50330751f85052a6305a4ca7d5199007aff0b24ded766e86",
+            "38b5e2fa6682f2b32a45b9afbf90c7ec37cb20a3c654306ac624026bc0bd578e",
+            "38f5d9c7cb153849b54aa9335bbab8d4d7c154d734a329f5edceb76ff18c10b7",
+            "3d0fbff1363face48897f2c59767f395ec401cdc7717eadeb9653f7bdf4334d5",
+            "3d53c7c3edf3cbbdfc7796adda7399789a6c3ec099931b791c6d93b6ea9cd5f7",
+            "3e9500285212e974212289d1e7349d20108e461dca2096af4b7d860c8652565e",
+            "4143c64bcb50aeea67884659e1df4d9c407db4e3b8bb648e7b068c80596397c5",
+            "44620842a768bbf030b9ed6c18785905c547158ed8331280b5389069abdcc6f2",
+            "449e0374328a22852768815d84d1a9ca42118f6b9f4e46690bcc79752c305d10",
+            "44bac1f2847a016c6f4f15333ff5c8f1f2e7a7ec1769f98f644414f6447247c4",
+            "455394eec715e6671497cb55b92ec6e903f437e5b1ef10afe620294ce905f9f2",
+            "47998309b192c876804d078427aeb2cca7404db74e669d70da9f189a2cb1a86d",
+            "4e118d561ea29b1134b314870cb27940c54e4ff1cb0e7d04d9cd61932a5564c9",
+            "4f651171568e246dd705c223734aa55899daba0f89a5b9b19504beb58d67b60d",
+            "52f1be1d7bfddaff06fe360062c6df90bae5c545e2010bc097a3937af4ef3896",
+            "53054e231c7aea68ebae8b0dba28254b92a5e591c23fc712e0a818f3d7c88bf4",
+            "559869b742c8245a1dd3d4817178c6fe12b4efd7addb7bc1a0a4f4141a9e61d1",
+            "590cf18c597730d8ed446dba17895ae478e419d11f8fcba7efae672fee7bcc04",
+            "5c14fd9c2ae9d4572fd97d3f912f29034811514416c9f6f51632d003af75e758",
+            "5d5821ea8bf1ce18b0ba87c5a29799d6c7fc6c734abd2b6951a5ba81ef805f99",
+            "6015dfc66bdcabc1015d8b8c4070f89ec0e4b5ce1fc82b4bea8fe21d34387b0b",
+            "626abd9c61efdf6cab3e0bbdccd89bebb81c09693e987ce89a99695ed92581c0",
+            "64d0ae403cff97fcde38ea7f573220a2b034bc313ad925675843c679f6453f44",
+            "666b6277bc8d04f611989f2337473ee34ae95eef15fd6b48d2b539d0316b30e9",
+            "6757a34a3ef78934f1b09bd9a96f3d91015d761a7b65f1b1e7a9e6f65dbdb7fc",
+            "689631e6c558fdac8374a065c8e7b86d7216ab75354ea76a8e1a6b2f1631f41f",
+            "69184cc58daa2c797fb50ef2991ff1ac44a0701cdf605868d304031b05558aed",
+            "6a0501602baf709c10ba3a4ac9bafac686989d0722b544c3c638b9fd1e05c1b1",
+            "6a32ff44f4b026746331d08aa51e7c1d3de9a0707ce5e12727996ccd697e669d",
+            "6efa63d75bf49fc819ae1e6195c9c3811b3c0eb79093c640b91f73b5d111097e",
+            "7004223ff68f080a4491b04e59e7c30e8c5bb6181ee013a4cf8bb79fceebff38",
+            "75f8a21cddb4f8dd18d6395a0b3890353d68be8233d008e627365743d2a2bee9",
+            "7d2e1545598505668fbb17a1e9dbff55e90ec2187e001d6efd8725aaa36a40cb",
+            "7dda159242587d29fcc86ebc7fd6440753e2c63854c874fcb2fbc2f5fa761cad",
+            "7f117c2a83a659cb6fb68d1f8827abb6d436af1f843445ce8ab03c0aef4aec0f",
+            "83557de481b3b8b399a57970d8b319952afda0e1eafa25c4c5a931226ed12211",
+            "872e6e7c31fcdad24830c53398a36a14f4264ee2fc439d881c0bea214bf4591b",
+            "8912afa89b304e5ec16b07cf915688b079533274010a23b0232b82d9f0e9f8d8",
+            "891779f02ee6fe72968f70b3288e4a7b82cf0921f6130e9389f6cb504cdcf8bc",
+            "8b27713593f63e389850ccdc1a351ca19c4e5721c34fa549c3751864ec86aea5",
+            "8c6988b784f0df81e8182842fe6e0f8466b4a4638107fd2c6fabdcc2fc94a26a",
+            "8ea0f142568536638ce2deafdafaf0df84db6b2f576d91c29ee74b99041565fe",
+            "8ec833a0e2b37d344613dc6f2a63b2218611203a831627b166bd3af30de0f218",
+            "90bb3c49609fdfa49ad7a1e2bbc7733cac264e8ce45002d451e3f950aea90bda",
+            "90be616356b43f3a29a729f12aea1c27b45b44cd4fac7907c25e23f80c30125e",
+            "9413f62c310d97b88ad894a159a801357ce8908dea36ecc70bd1ee0910621bf7",
+            "95788d4d7d165dc6484dd7b19eb3b32f34fd88af51305ba8119a65f5f2df5884",
+            "957fb3f7f2ba2571eaa88e61b7206f4357e683c909451c5dfe39804f093f782b",
+            "96dc6e25f7136843e725fb8bf8ffb9e1553b28e1d8c237be7d01bf8831a7677c",
+            "99f3bd6f01cf9e9903aded0a1076dd33b2511b9065128e8f7bad8527f05e03fe",
+            "9b96f1246a11ad22c9db85380e97758abbf3722729e83efc3b57a70d17f77ad9",
+            "a0d1c026850ab4bf31093016f0faacbec6cd1292551403590ea80ecdc4f5ff4d",
+            "a1c671795bfeb27dce8ea79dbe039a9e717f3b3e1957ea9c5dc0952f51d7d635",
+            "a22b82ade706194517c49102b23bf720449cf6d9c347128b3a5ea3e0ad25f134",
+            "a4573aa1d00959e0429c2960b62da528ad6e8d748870f0eb24a37bb29e6f221d",
+            "a59ab3bbd2fa264db99f4c18ad78ba8077da61d03e6946c3c1a01bda0d49355b",
+            "a6d796730d12c18eda2d6897187f3d0862736d1ad5130dc9534fb27cad916491",
+            "a6e606d1c1867ee84aef53d4611e2c15739ac4f7c4b2e76c8798e6d45d7e9d92",
+            "a751efc00387f3a73e673254563d954e680bf7c2ac5f503ec246a3beeedbde9c",
+            "a7a11aa63bc5065e782dc84fbd3722b7de60e9fa471965ccb074f626933fd0e0",
+            "aa48c48a4355a02e69aa5feb4fe51e41ea62c2e6eb01b0a3dceed6f34450b2e3",
+            "aaa0f1abc9d85032142ea0e9bf4b83356fbf66ba3502ce7b2009f462da6e104e",
+            "b0088e85de9be7b73816118e05b1dddd3d21f557ebcad0984893dad6642d21d0",
+            "b41bb09041e1674afaae23008472ab84fe5c5cd9fd1da4347c5252c5b5fb92e0",
+            "b647853079011f4be97e65245f4f064c610530fdb1073477ac6ee8467445336a",
+            "b8116b496c17a8768ea88037e21281df11f6fddad1692e27d559eb42ad8ead2b",
+            "b81f0d4edf4909664aa9fba8a2bae44c866567170f9d17b0bef21671e935172d",
+            "b83bf3a7c007736dafd3b9f5cca7aeed01428c781dc4d6b2efec1d67ff4f10e4",
+            "ba9ea6de4080cc8188eae58d1b326a9784e1dbe110b84d9d32e2bf3dc065f357",
+            "bb6e4290d8508e66a9c78052e732e9f797b9e7ea3b844e3ec12d97777f35d47e",
+            "bd30af69a67d73803ca2685ade8807796413edd5050e27003c466518834fdac3",
+            "bdd0c23a8cf4c698ba0d9f92127bb492e305f0e654e3b2266e175097148665ff",
+            "be827a62dbc9eedcb319ce16ab48fce73d36442e9579e304fd0a1e60566a4507",
+            "bf253aaf8b1bbed101eeb3fbdd06497d2c5cbe9d6e57aaf476d8b59efbfbb15a",
+            "c166b273379dfd2ae459d0611cf103208f3c139a31e58af76c019347b320006b",
+            "c1d07e52461d2c88dc37d74217ca7ab11c4ea1243ef27adc8ca0d36a27c28345",
+            "c21a262c6c33d2cc7820050805e7d3fb1a72d21b5349c324d07993827b703f6c",
+            "c32213ece8ea08ad876d21e27281ce110b3074366bb4aa61e6c2ef7933ee78fd",
+            "c552e3bd002f3bb6c22b7cf1364d35c58a925de664b89446bdf768f758c07b26",
+            "c5759c2823849f4b62a78adf6cf51c6010efcc514bc03d942537980105a4d8b1",
+            "c6487c51336fa914f1bec7d2cc3c57700ae92dfaf86fa5219a90c547033deaf5",
+            "c80d327f83d5958e7ac42e325b237ff55fc1ec99e425ba78d9d066d277220fc2",
+            "ca039d18ea519a49ea37b59a39e037792c9314720496ffac258270a6bf660860",
+            "cdba757eb3cbf75e1589bb45b9811d1a7d0f7e9876942b1c14d5a1ef7a7a5d2c",
+            "d1d6f195b9c8cef2da4bd1f0f80a722cadf9c39c0b0199fb7544cdf98930b559",
+            "d376e27bad2d9ff1b3bdc5d65213ba4163efd9ec96ea97af9258a995b2e366fa",
+            "d57103b2a7bdaf7a862d889cf5e565d8dcbfb0de67db51d1c7453ef493f6c6b8",
+            "d635090fb10a955a3f02975726a2cbac54204dac3dc886851366093bdd5a7d94",
+            "d92c6d596a4f4f85535d64e238c60f51025a3d2243678f532da22cc84a0fac12",
+            "d945de1eb547d038fd60e5c498a4076bae36726e75955f2bdf7d764187978010",
+            "da82f89e0e38b7d05ca8d0089892507f45742b94eb9f16580140127dcc9d27f7",
+            "dd4c0842d0b8ea762adf43acd928e39a8858c4d386cb14109f5fb184528ba6bd",
+            "dfc8c6a583192c7da21d4a8e996456c94bfa5dff0e17102c37033629095cfe49",
+            "e1f11adad0c6f86fab9e583a4abd948ded196d00bc6606cf511a6136723dfa51",
+            "e360a33e4191abf3d38c0a5c590570765e3e946ced9715793c2c47bf3b5c0909",
+            "e4560ee743aeb64a63bfdf3ce833fe03e9a8008379b7efc8570ee34f8d47b8bd",
+            "e50c2db21a0f6325cd95fa042385b9a9f13286fd2ec2257c5ae2c86732c1ce3f",
+            "e72713decc109d9b3aba8239141d4f06c81b3757f809bce5ff4a51a934e9a8e1",
+            "e73570294b10810dd31a6a0f86f75302456190ded122ffbb1dd6fa0e88a7a75f",
+            "e8f3f515e2008f2e81e0ae6434d1073c9bd94678eeca2becb51a3e0e14ddf142",
+            "e9f0be6b8254689e08e0dbed3002dc616670d929044db43bafd74248ca1dc5c2",
+            "ea5f8d36fb618d563641600a1d7084d10ecd05dcbef163d0e7884748aaed1e0c",
+            "eae0f975ae7305e79b3ecab4998dd602bf179cd72e25c74ab215cd9df340a1a5",
+            "f00b52bd1e3621c5fc2aba1bac3a5f9caf4e6db1ce9a91bdd869279e5a005139",
+            "f062be5cf265926856a153572767fda4e69f6c26220102abaaf4a0b34d42785b",
+            "f2c5b66cbdb1ffc36a3066cefe85de1d84d5dfd9db25716e4bdc1f155bb9b7df",
+            "f4151e89aaa896078f5f00358dfedc4b5bd113757043d3ff99f0ac3c3a3eede9",
+            "f70fc2460206f893f0222ea090473200a159119f10b0abf4122f94eb738ee875",
+            "f72a9ee6e221ba438dbb8b48ed3460977207f2f357cd9b5a11f40009617d947e",
+            "f86b5fe62e87dd45a30ee38d51fb59de479ba0d84331cd65b637b0e407ac9dbe",
+            "fb6433018a4e17d82d00b0508c0e59c2ae9bfcc763268c02c0254d3c2896a95d",
+            "fc8162cad300fae0cb0ed77dcda6520558d1216560470a540f56688968b2628f",
+            "ffd95847cd2ac21a173a8d5e0df799c2fc77fc4ee2fbf9bbd5e0795730f5b79d"
+          ]
+        },
+        {
+          "name": "bitstring",
+          "version": "4.3.1",
+          "sha256": [
+            "69d1587f0ac18dc7d93fc7e80d5f447161a33e57027e726dc18a0a8bacf1711a"
+          ]
+        },
+        {
+          "name": "cffi",
+          "version": "2.1.1",
+          "sha256": [
+            "046bfc24911b37851ee1b51aab8bffe713d89c68c6a057b09484ce9fd5f69b4e",
+            "06c72bb76605a4b0cd0aad6930b69d4baf7dd5d806cfc409b824191099700e66",
+            "0beceaabe56af686895136a2de78db54ecd8e4046b236b8fd6d6cb61389e9bf2",
+            "154852545011f779917b11c78db2358d095da62a9a172b78ad0a583ee5adc0d0",
+            "194cffa889098ced9976c3fc6340305e43f6303657d298da55366907c05c22d6",
+            "19ee6127ee34de7d83ce3d371ebc5ed91addbdcc39f9ab15ce4eb35a4e534971",
+            "1a18a57b58cfb21fc28d72e876acf10eaed67a1ed96226f92af4df681d571c4c",
+            "1aa5645c30469b09530c4ebca77ebf8f17618293c58f8549cb1a543a50236e7d",
+            "1dea0e4d7d4f11f619fe8c1d76caf49e24405b4b5743c0e3be16a500ecd930c9",
+            "208f941bb9d18e768138677f0a6d2ce01f590df56043dda1df1535ac57c88517",
+            "210019b6c7cf07f081b4c54635c8cf744377001350e29cc0f81c4377b4797735",
+            "246fa40ce8645a614ff682e0b70f37134e460eaf93a775e0cbe3cca585a67a80",
+            "25792eac27877609e7bb06d42ff88278a6624fff2ba9bbb523c09616b117e80f",
+            "27350daa11d4f10c540e6e89dada4c54feb7256ad03e9a4dc075ebad7ba360d1",
+            "28907ab9bfb6aa13184cfc17c6b8e1023c5ab6fd7076d8c20a35e59fe04f8f29",
+            "2ae64be792b8966f2c69538199728b290e34726562896df1e5dc8ffd8d8188e8",
+            "31348097ff5bbe827ccc41795d4dd099d9f0625e7def00ee653c137a490c2a6c",
+            "3143d81e29e1e20a9ce10901ec369012947876596f75a222235965f2b7ae832e",
+            "3222ba5d678f80a030e6afbcc33dc1ae5cb45facabb61cee2c7016b8432fde48",
+            "3311ed60d36f83378794e1009ac6258bafbf81f7888b4caa7b35a521e3f95813",
+            "334644fbac4eff73d985a17a91226df55d0f394160c4cfb880e084c8f7161cac",
+            "34e261f78cb6ceaaa36f42f2613f4380d94d9c759a9c73c769ee6e0247364632",
+            "363e05fa78e15116c3c32c210ee36884fd6b9afa6d440e47112c3bd511d64cb6",
+            "398aff33cee2767e3e781d2554c54bd0dff386bb437581e0d8011fde1a942ec1",
+            "3d22a20b1fb1632cc72c22f95f7b0d2961c3e1c235f245ba4c606c4771035659",
+            "42a494cee34437f05546455144f2b5d9ac09b1face62bcfce597d2e521066688",
+            "42e2f76b9455f5a9a844f770bf3e200ed3da0e15f5df3db9c31fe80b04b3d004",
+            "42f6930c31dc7f50732c9ae793c2786c7b6b044195967bbdde40bb9be81c4cc0",
+            "456a61fa52d579ebf9df2e9552ead5129855dbaff6c1e5a9b1bc408809bdc062",
+            "471cee653ae88de62096552e6d24ccb4a5adb8c8c9f10b5054d0122c15bf2779",
+            "49cbc70e6542d4ccccb936558d1064a8012541e78f821f955cff24e357776c94",
+            "4a7c934f7360e8cd64fe9efadcbd10c7c6364f531e432b9a4bf5ccbc9e0e8b50",
+            "4be96343e422f2dfcd12ab5c9f5aebe03f82f737c6bffeca6830b3875cb44aab",
+            "4f42141fc14250de6dde5ee7ea4432be017252d91f19c5ad043c084cea629cac",
+            "507a24c282e0f42f8ed737cf048572cbf580468da5555764a8331735e9c736b6",
+            "51b31d1c98274844cfd7838ce00bfc27c7423a4dc00fc0772fc3331c2cc90676",
+            "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
+            "5a59cc1c4442bc3d5c703bf720b51138d0bfc173618807c9ee2490a7541dd3d9",
+            "5bb4e7ea95dcd6a014a6fef62e62467d67d8e582326443f3d68e71d6320a9fcf",
+            "5c58fe613dc5e5336357eff555824a314d8e43282600435c8d1cb6a7a2fedd13",
+            "5e7cecbaadb83884793e05828cee59b210b24583b9c7425d0ba6a754fe22eb4e",
+            "616f097f2fe415bc92a247f02e11f634e1f9e9a83d327e3c915c15089c87869e",
+            "63bbfd5ded17c4840ac07cd8f1c21ba9d9708141f840b324f422f41b207e3973",
+            "64faea20f4e2613363a1a9b9c7dd73058f3ecd00133a511e72ad7c511658f527",
+            "661c298b4821edebead0c91edd2b00374d67ad7c5a1f7a91d4442633b79d6a72",
+            "68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890",
+            "6a8dddef476fab96d066d578fc88526767b836ab5ab21754e1d5bf3879c31c7c",
+            "6e192623c49c94421616a5778fba35cf0d5a8d000650c1967ef4448ee5cdd990",
+            "7225e4514edb64eb6740324353e0da0711954fd8d7da4576755b1c6e09b697cd",
+            "75f80557d1389eddbd0de2681f6a390a0c5338c31ddaa821381c203fc3fd50d9",
+            "770de9db11e84213beec501cfcaa013b019820ca881e03344dea5844f7876d94",
+            "7750c6449dff7864bb9bb27ddfb0267756189201a3afc911d82b3caacd70dfc3",
+            "7bde5e4cc5c10140859842b9d383af292b22639a4dffb725314baf45968cef80",
+            "7ce713ace7c0e4520535b42b77eaa742c16dab813978064913e5a3cf82973b41",
+            "7da0c5eff80f0197f3b3d1232ec5a682a9325f4ae9016a78f5f5ca35f9ced1f5",
+            "7dbb61fe3a7699468030f71bbe5f8a0e326a151daa91beb11a6fc1f980c55e1c",
+            "811bd1e21d32de12efca32393a0ab3f5133b54fce9bd44b8bd77ab07da14bf6a",
+            "8ef53b2de9bcb9197d31854256575d59dbac0cba72ac627bb291ef5eceb74be4",
+            "937c0052c05a31ca1daf18de3158eed4dbfcb9cc107adbea227728d647be701e",
+            "9d2055050ea716bd38b7f7f1579c275386646b4894c155a3e2f3cd62ed41b7c6",
+            "9f8d177621de5cb38ee3e731eda45d421db093ec0739f46a5594babda7987a98",
+            "a2d7755bef5a12ed488f4ef1f1b69ee9191d7396083b755a5d2295f6edb4768b",
+            "a48d62ab9d6f4f98c983223a547af44be6ca3691074c31cecced6facd3ba2dc1",
+            "a4f00aa42f75d6e4595e8866e748cc1705adc0cddfeb2ca86d0d03993d63ba03",
+            "a6e721d4b0e45d5b65e87534470e67b18dcd092c83f68fba09f152b9cbc061af",
+            "a730a083190634c65cca36ba5f489531576ebd79bcd5c8e172130f6453127231",
+            "a931079504ecc49efed7744c476a5c343a92fabf66dec2db95edb1b2fdc770e2",
+            "aa9511c62d14da7aacc9b4bf51f3f697a621e83b2d6919008243c3aad168eea3",
+            "ab36d55f9ed2d067327667c2fea18dda018eb628dd6347aa01dda6cf1f5d3836",
+            "ad2c86c495b899d862ea0f4b42891b8713a3bd45dd4105c7fd51c2a72f39f3a5",
+            "aeae0e330c9f6acd681f647d46cefd30c29f93e3392882e792e82080c9691399",
+            "b0431303acaea1089ad4b3e9ce4e6518193def1118d4073ca848635ee4ea2e96",
+            "b5bdfd1c873d4e093aabc0ca84c4ca6dbc4f752afb5c86f146d9742580c9da2e",
+            "baed1e86cc735622097354b9d1281406caf42ff42a886d29faa8e8d1630333be",
+            "c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf",
+            "c26608d2222fb1e94487e4a387d85f13eb55d5ed725cb25a0c589ac4ee60e7bc",
+            "c7659f22557c5a0bc4855cd635f55edec690cc008a40768527762cb9fb263455",
+            "c8c69575568085ba0b1b10c0249d779a214aea6f6522e949a0fc9fb0fcb449d0",
+            "c8d2c9fd1f2d16f780d15127abb050d13d1a76c03a4bd87d7e4980e45e511e12",
+            "ca82be1a1d406ecfe1d25dc16cb33488e5a16bf4438c9fb590484ea29d92478b",
+            "cc572dace3f60ef98d7b12ff411d20f5362feb31a0439eab0085bbfd349982d7",
+            "d18e5ac0f2f03f4f518d3e23db0f0cad7faa1da8620e9c09461d443bbf6e6692",
+            "d28630f5854ab07ab1fd4aba756de52326c82e6be15d414b12793f1975048b54",
+            "d9c275eaacd24aa73f94ffd6de08fc3f932424d8b6c376f4bed7cde376fe7bc3",
+            "da0e573f9f97159390c89d9f1a9e41908b66d408cc5b58d08cf3847d844c531b",
+            "dddad92b554513a31f272570678ba307fb9f618f05e3d4a5eacafff9eae03e1d",
+            "df423d40ee8654634421812bc3b196da3f9bd7d32929da813f8394c4348a5358",
+            "df913725b79db7bcf03448f36b7bf8815363417d5b58deecf9305e3e30f0f21a",
+            "e0bcb7e0f677f543555d2adff3bf19c05f66cdb4796e5ff602442ab2fe3c4ef7",
+            "e2d65b31f36619cda3999b78b2aa9632e76b78448e7a56fc4240824200e7c4fc",
+            "e6e8cff14d6fb0be70a09c0bdc58096f501952d04624ebf867e0e56da2df8960",
+            "f16c709686a78c727bbbf059f92b0bf41c6fc60deec706d2dc19f529175a6125",
+            "f24fb43132a4c6b4cb4eb029492919b2db645be6808d738f244fd146c03c32cb",
+            "f53e442b08449d42821fa4a4fba000095af9f62742a500f978a9f557ec44339a",
+            "f5cfbc5fe74540d335175b656c725d74d90e3730c626d92575eea35029d9afaa",
+            "f81b3b8f3d4e343550fa4baa0e479bba9f2d29ce9c2e9b51d1ce1718d7442fcf",
+            "f8ec5e643a9a937f64e1999eb9f75d072263751912dc5cd06d3c85f8f44be7c3",
+            "fb92203a88b3d3053034db775110081c49d28be6551923805e039924093761e4",
+            "fcd22650c908d7b7da162bbfaab594a1227a15d1643a98c68b122ac642fa2264"
+          ]
+        },
+        {
+          "name": "cryptography",
+          "version": "46.0.7",
+          "sha256": [
+            "04959522f938493042d595a736e7dbdff6eb6cc2339c11465b3ff89343b65f65",
+            "128c5edfe5e5938b86b03941e94fac9ee793a94452ad1365c9fc3f4f62216832",
+            "1d25aee46d0c6f1a501adcddb2d2fee4b979381346a78558ed13e50aa8a59067",
+            "24402210aa54baae71d99441d15bb5a1919c195398a87b563df84468160a65de",
+            "258514877e15963bd43b558917bc9f54cf7cf866c38aa576ebf47a77ddbc43a4",
+            "35719dc79d4730d30f1c2b6474bd6acda36ae2dfae1e3c16f2051f215df33ce0",
+            "397655da831414d165029da9bc483bed2fe0e75dde6a1523ec2fe63f3c46046b",
+            "3986ac1dee6def53797289999eabe84798ad7817f3e97779b5061a95b0ee4968",
+            "420b1e4109cc95f0e5700eed79908cef9268265c773d3a66f7af1eef53d409ef",
+            "42a1e5f98abb6391717978baf9f90dc28a743b7d9be7f0751a6f56a75d14065b",
+            "462ad5cb1c148a22b2e3bcc5ad52504dff325d17daf5df8d88c17dda1f75f2a4",
+            "506c4ff91eff4f82bdac7633318a526b1d1309fc07ca76a3ad182cb5b686d6d3",
+            "5ad9ef796328c5e3c4ceed237a183f5d41d21150f972455a9d926593a1dcb308",
+            "5d1c02a14ceb9148cc7816249f64f623fbfee39e8c03b3650d842ad3f34d637e",
+            "5e51be372b26ef4ba3de3c167cd3d1022934bc838ae9eaad7e644986d2a3d163",
+            "60627cf07e0d9274338521205899337c5d18249db56865f943cbe753aa96f40f",
+            "65814c60f8cc400c63131584e3e1fad01235edba2614b61fbfbfa954082db0ee",
+            "73510b83623e080a2c35c62c15298096e2a5dc8d51c3b4e1740211839d0dea77",
+            "7bbc6ccf49d05ac8f7d7b5e2e2c33830d4fe2061def88210a126d130d7f71a85",
+            "80406c3065e2c55d7f49a9550fe0c49b3f12e5bfff5dedb727e319e1afb9bf99",
+            "84d4cced91f0f159a7ddacad249cc077e63195c36aac40b4150e7a57e84fffe7",
+            "8a469028a86f12eb7d2fe97162d0634026d92a21f3ae0ac87ed1c4a447886c83",
+            "91bbcb08347344f810cbe49065914fe048949648f6bd5c2519f34619142bbe85",
+            "935ce7e3cfdb53e3536119a542b839bb94ec1ad081013e9ab9b7cfd478b05006",
+            "9694078c5d44c157ef3162e3bf3946510b857df5a3955458381d1c7cfc143ddb",
+            "a1529d614f44b863a7b480c6d000fe93b59acee9c82ffa027cfadc77521a9f5e",
+            "abad9dac36cbf55de6eb49badd4016806b3165d396f64925bf2999bcb67837ba",
+            "b36a4695e29fe69215d75960b22577197aca3f7a25b9cf9d165dcfe9d80bc325",
+            "b7b412817be92117ec5ed95f880defe9cf18a832e8cafacf0a22337dc1981b4d",
+            "c5b1ccd1239f48b7151a65bc6dd54bcfcc15e028c8ac126d3fada09db0e07ef1",
+            "cbd5fb06b62bd0721e1170273d3f4d5a277044c47ca27ee257025146c34cbdd1",
+            "cdf1a610ef82abb396451862739e3fc93b071c844399e15b90726ef7470eeaf2",
+            "cdfbe22376065ffcf8be74dc9a909f032df19bc58a699456a21712d6e5eabfd0",
+            "d02c738dacda7dc2a74d1b2b3177042009d5cab7c7079db74afc19e56ca1b455",
+            "d151173275e1728cf7839aaa80c34fe550c04ddb27b34f48c232193df8db5842",
+            "d23c8ca48e44ee015cd0a54aeccdf9f09004eba9fc96f38c911011d9ff1bd457",
+            "d3b99c535a9de0adced13d159c5a9cf65c325601aa30f4be08afd680643e9c15",
+            "d5f7520159cd9c2154eb61eb67548ca05c5774d39e9c2c4339fd793fe7d097b2",
+            "db0f493b9181c7820c8134437eb8b0b4792085d37dbb24da050476ccb664e59c",
+            "e06acf3c99be55aa3b516397fe42f5855597f430add9c17fa46bf2e0fb34c9bb",
+            "ea42cbe97209df307fdc3b155f1b6fa2577c0defa8f1f7d3be7d31d189108ad4",
+            "ebd6daf519b9f189f85c479427bbd6e9c9037862cf8fe89ee35503bd209ed902",
+            "f247c8c1a1fb45e12586afbb436ef21ff1e80670b2861a90353d9b025583d246",
+            "fbfd0e5f273877695cb93baf14b185f4878128b250cc9f8e617ea0c025dfb022",
+            "fc9ab8856ae6cf7c9358430e49b368f3108f050031442eaeb6b9d87e4dcf4e4f",
+            "fcd8eac50d9138c1d7fc53a653ba60a2bee81a505f9f8850b6b2888555a45d0e",
+            "fdd1736fed309b4300346f88f74cd120c27c56852c3838cab416e7a166f67298",
+            "ffca7aa1d00cf7d6469b988c581598f2259e46215e0140af408966a24cf086ce"
+          ]
+        },
+        {
+          "name": "ecdsa",
+          "version": "0.19.2",
+          "sha256": [
+            "840f5dc5e375c68f36c1a7a5b9caad28f95daa65185c9253c0c08dd952bb7399"
+          ]
+        },
+        {
+          "name": "intelhex",
+          "version": "2.3.0",
+          "sha256": [
+            "87cc5225657524ec6361354be928adfd56bcf2a3dcc646c40f8f094c39c07db4"
+          ]
+        },
+        {
+          "name": "pycparser",
+          "version": "3.12",
+          "sha256": [
+            "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e"
+          ]
+        },
+        {
+          "name": "reedsolo",
+          "version": "1.7.0",
+          "sha256": [
+            "2b6a3e402a1ee3e1eea3f932f81e6c0b7bbc615588074dca1dbbcdeb055002bd"
+          ]
+        },
+        {
+          "name": "six",
+          "version": "1.17.0",
+          "sha256": [
+            "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "tool",
+      "owner": "platformio",
+      "name": "tool-scons",
+      "id": 8192,
+      "version": "4.41101.0",
+      "envs": [
+        "esp32dev",
+        "native"
+      ],
+      "files": [
+        {
+          "system": "*",
+          "sha256": "e405de1fcd3307fa80d624f0290c7cd30fbb47f67e135a9f56d7e46b6b895311",
+          "download_url": "https://dl.registry.piolabs.com/download/platformio/tool/tool-scons/4.41101.0/tool-scons-4.41101.0.tar.gz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "owner": "bblanchon",
+      "name": "ArduinoJson",
+      "id": 64,
+      "version": "6.21.5",
+      "envs": [
+        "esp32dev"
+      ],
+      "files": [
+        {
+          "system": "*",
+          "sha256": "591aa03874bd11e13f52863deeeee9ea8c87698df7238c8ec78435fe3dc9d0fa",
+          "download_url": "https://dl.registry.piolabs.com/download/bblanchon/library/ArduinoJson/6.21.5/ArduinoJson-6.21.5.tar.gz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "owner": "paulstoffregen",
+      "name": "OneWire",
+      "id": 1,
+      "version": "2.3.8",
+      "envs": [
+        "esp32dev"
+      ],
+      "files": [
+        {
+          "system": "*",
+          "sha256": "7adcd40e82fb25c2d5b636ea1f4de28d264087827c3b223ac9faae9dfe75687b",
+          "download_url": "https://dl.registry.piolabs.com/download/paulstoffregen/library/OneWire/2.3.8/OneWire-2.3.8.tar.gz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "owner": "throwtheswitch",
+      "name": "Unity",
+      "id": 13894,
+      "version": "2.6.1",
+      "envs": [
+        "esp32dev",
+        "native"
+      ],
+      "files": [
+        {
+          "system": "*",
+          "sha256": "d74dc46682a2a9d6fd7295905e6511dce1777141636f3b3b422e5e3958d2d610",
+          "download_url": "https://dl.registry.piolabs.com/download/throwtheswitch/library/Unity/2.6.1/Unity-2.6.1.tar.gz"
+        }
+      ]
+    }
+  ]
+}

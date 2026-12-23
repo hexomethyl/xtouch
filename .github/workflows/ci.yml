@@ -21,7 +21,14 @@ jobs:
         with:
           python-version-file: .python-version
       - run: pip install --require-hashes --only-binary ':all:' -r requirements.txt
+      - name: Install locked PlatformIO packages
+        run: python3 scripts/pio-lock.py install -e native
+      - run: pio pkg install -e native
+      - name: Verify PlatformIO packages against the lock
+        run: python3 scripts/pio-lock.py verify -e native
       - run: pio test -e native
+      - name: Verify the tests installed no unlocked packages
+        run: python3 scripts/pio-lock.py verify -e native
 
   build:
     name: Firmware
@@ -42,17 +49,23 @@ jobs:
         with:
           python-version-file: .python-version
       - run: pip install --require-hashes --only-binary ':all:' -r requirements.txt
+      - name: Install locked PlatformIO packages
+        run: python3 scripts/pio-lock.py install -e esp32dev
       - name: Install libraries and display configuration
         run: |
           pio pkg install -e esp32dev
           cp resources/lv_conf.h .pio/libdeps/esp32dev/lv_conf.h
           cp resources/User_Setup.h .pio/libdeps/esp32dev/TFT_eSPI/User_Setup.h
+      - name: Verify PlatformIO packages against the lock
+        run: python3 scripts/pio-lock.py verify -e esp32dev
       - run: pio run -e esp32dev
       - name: Check the build changed no tracked files
         run: |
           git status --porcelain
           test -z "$(git status --porcelain)"
       - run: python3 scripts/release.py package
+      - name: Verify the build and packaging installed no unlocked packages
+        run: python3 scripts/pio-lock.py verify -e esp32dev
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: firmware
