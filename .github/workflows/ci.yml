@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Host tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install platformio==6.2.0
+      - run: pio test -e native
+
+  build:
+    name: Firmware
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the tag matches version.json
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(python3 -c 'import json; print(json.load(open("version.json"))["version"])')
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version.json ($version)"
+            exit 1
+          fi
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install platformio==6.2.0
+      - name: Install libraries and display configuration
+        run: |
+          pio pkg install -e esp32dev
+          cp resources/lv_conf.h .pio/libdeps/esp32dev/lv_conf.h
+          cp resources/User_Setup.h .pio/libdeps/esp32dev/TFT_eSPI/User_Setup.h
+      - run: pio run -e esp32dev
+      - name: Check the build changed no tracked files
+        run: |
+          git status --porcelain
+          test -z "$(git status --porcelain)"
+      - run: python3 scripts/release.py package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: firmware
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    name: Signed release
+    if: github.ref_type == 'tag'
+    needs: [test, build]
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: firmware
+          path: dist
+      - name: Sign firmware.json
+        env:
+          XTOUCH_OTA_SIGNING_KEY: ${{ secrets.XTOUCH_OTA_SIGNING_KEY }}
+        run: |
+          if [ -z "$XTOUCH_OTA_SIGNING_KEY" ]; then
+            echo "::error::The release environment has no XTOUCH_OTA_SIGNING_KEY secret"
+            exit 1
+          fi
+          key="$RUNNER_TEMP/ota-signing-key.pem"
+          trap 'rm -f "$key"' EXIT
+          (umask 077 && printf '%s\n' "$XTOUCH_OTA_SIGNING_KEY" > "$key")
+          python3 scripts/release.py sign --key "$key" \
+            --url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/firmware.bin"
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          cat > "$RUNNER_TEMP/notes.md" <<'EOF'
+          Signed firmware for the 2.8-inch ESP32 CYD screen.
+
+          - **OTA:** screens on an earlier release of this fork with OTA updates enabled install it on their next boot.
+          - **SD card:** copy `firmware.bin` and `firmware.json` to the root of the SD card and restart the screen.
+          - **USB (first install):** `esptool.py --chip esp32 write_flash 0x0 xtouch.web.<version>.bin`
+
+          Screens install `firmware.bin` only when `firmware.json` is signed with this fork's key.
+          EOF
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "xtouch $version" --notes-file "$RUNNER_TEMP/notes.md" \
+            dist/firmware.bin dist/firmware.json "dist/xtouch.web.$version.bin"

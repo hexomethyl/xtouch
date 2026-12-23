@@ -227,7 +227,7 @@ If you prefer to manually update the firmware of your xtouch screen or if OTA up
 
 1. **Download the Update Firmware Files**:
 
-   - Get `firmware.bin` and the signed `firmware.json` from the same release. `scripts/release.py` writes both to `dist/` (see [Release builds](#release-builds)). The screen accepts only a `firmware.json` signed with the key built into the firmware it is running. Keep these file names.
+   - Get `firmware.bin` and the signed `firmware.json` from the same [GitHub release](https://github.com/hexomethyl/xtouch/releases) (see [Release builds](#release-builds)). The screen accepts only a `firmware.json` signed with the key built into the firmware it is running. Keep these file names.
 
 2. **Copy the Firmware Files to the Root of the SD Card**:
 
@@ -273,6 +273,8 @@ A normal build changes no tracked files. Set `XTOUCH_REFRESH_ERRORS=1` to regene
 
 ### Release builds
 
+GitHub Actions (`.github/workflows/ci.yml`) runs the host tests and the firmware build for every push to `main` and every pull request. To publish a release, set the new version in `version.json`, commit and push it, then push the tag `v<version>`, for example `git tag v0.9.214 && git push origin v0.9.214`. The tag's run also signs `firmware.json` and publishes a GitHub release with `firmware.bin`, `firmware.json` and the USB image `xtouch.web.<version>.bin`. It fails if the tag does not match `version.json`.
+
 Release manifests are signed with an ECDSA P-256 key. Create the key once, outside the repository, and put its public key into `src/xtouch/ota-key.h`. The commands below keep an existing key, because screens reject updates signed with any other key:
 
 ```bash
@@ -281,7 +283,18 @@ mkdir -p ~/.config/xtouch
 openssl ec -in ~/.config/xtouch/ota-signing-key.pem -pubout
 ```
 
-Set the release version in `version.json`, then build, package and sign:
+CI reads the key from the `XTOUCH_OTA_SIGNING_KEY` secret of the repository's `release` environment. Only runs for `v*` tags can read it, and only the signing job, which never runs the build, uses it. To set it up in your own fork with the [GitHub CLI](https://cli.github.com/):
+
+```bash
+repo=OWNER/REPO
+gh api -X PUT repos/$repo/environments/release --input - <<'EOF'
+{"deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
+EOF
+gh api -X POST repos/$repo/environments/release/deployment-branch-policies -f name='v*' -f type=tag
+gh secret set XTOUCH_OTA_SIGNING_KEY --env release --repo $repo < ~/.config/xtouch/ota-signing-key.pem
+```
+
+To package and sign by hand instead, set the version in `version.json`, then:
 
 ```bash
 pio run -e esp32dev
@@ -291,7 +304,7 @@ python3 scripts/release.py sign --key ~/.config/xtouch/ota-signing-key.pem --url
 
 `package` copies `firmware.bin` and writes the USB image `xtouch.web.<version>.bin` into `dist/`. It needs no key. `sign` writes the signed `firmware.json` into `dist/`, with `--url` as the address screens download `firmware.bin` from. It refuses a key that does not match `src/xtouch/ota-key.h`.
 
-Back up the key. Screens reject any update that is not signed with the key built into their firmware, so losing it means reflashing every screen over USB.
+Back up the key; GitHub cannot show a secret again. Screens reject any update that is not signed with the key built into their firmware, so losing it means reflashing every screen over USB.
 
 ## Troubleshooting
 
