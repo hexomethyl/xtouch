@@ -227,7 +227,7 @@ If you prefer to manually update the firmware of your xtouch screen or if OTA up
 
 1. **Download the Update Firmware Files**:
 
-   - Get `firmware.bin` and the signed `firmware.json` from the same release. A release build writes both to `../xtouch-bin/fw/` (see [Release builds](#release-builds)). The screen accepts only a `firmware.json` signed with the key built into the firmware it is running. Keep these file names.
+   - Get `firmware.bin` and the signed `firmware.json` from the same release. `scripts/release.py` writes both to `dist/` (see [Release builds](#release-builds)). The screen accepts only a `firmware.json` signed with the key built into the firmware it is running. Keep these file names.
 
 2. **Copy the Firmware Files to the Root of the SD Card**:
 
@@ -273,7 +273,7 @@ A normal build changes no tracked files. Set `XTOUCH_REFRESH_ERRORS=1` to regene
 
 ### Release builds
 
-Release builds sign the firmware manifest with an ECDSA P-256 key. Create the key once, outside the repository, and put its public key into `src/xtouch/ota-key.h`. The commands below keep an existing key, because screens reject updates signed with any other key:
+Release manifests are signed with an ECDSA P-256 key. Create the key once, outside the repository, and put its public key into `src/xtouch/ota-key.h`. The commands below keep an existing key, because screens reject updates signed with any other key:
 
 ```bash
 mkdir -p ~/.config/xtouch
@@ -281,13 +281,15 @@ mkdir -p ~/.config/xtouch
 openssl ec -in ~/.config/xtouch/ota-signing-key.pem -pubout
 ```
 
-Then build with the key:
+Set the release version in `version.json`, then build, package and sign:
 
 ```bash
-XTOUCH_OTA_SIGNING_KEY=$HOME/.config/xtouch/ota-signing-key.pem pio run -e esp32dev
+pio run -e esp32dev
+python3 scripts/release.py package
+python3 scripts/release.py sign --key ~/.config/xtouch/ota-signing-key.pem --url https://HOST/PATH/firmware.bin
 ```
 
-This writes the firmware and the signed `ota.json` / `firmware.json` manifests into `ota/`, `webusb/` and `fw/` of a sibling `../xtouch-bin` checkout, and bumps `version.json`. It needs `esptool.py` on `PATH`. If a release build fails, do not publish `../xtouch-bin`: signing runs after the firmware files are copied.
+`package` copies `firmware.bin` and writes the USB image `xtouch.web.<version>.bin` into `dist/`. It needs no key. `sign` writes the signed `firmware.json` into `dist/`, with `--url` as the address screens download `firmware.bin` from. It refuses a key that does not match `src/xtouch/ota-key.h`.
 
 Back up the key. Screens reject any update that is not signed with the key built into their firmware, so losing it means reflashing every screen over USB.
 

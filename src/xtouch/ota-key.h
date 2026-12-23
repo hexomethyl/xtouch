@@ -1,7 +1,7 @@
 #ifndef _XLCD_OTA_KEY
 #define _XLCD_OTA_KEY
 
-// ECDSA P-256 key that signs firmware manifests (scripts/post-build.py, XTOUCH_OTA_SIGNING_KEY)
+// ECDSA P-256 key that signs firmware manifests (scripts/release.py sign)
 const char *xtouch_ota_public_key =
     "-----BEGIN PUBLIC KEY-----\n"
     "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEdjCnZdzXd223N3utfZGmKXjBLKL1\n"
