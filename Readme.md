@@ -285,7 +285,9 @@ CI runs `python3 scripts/pio-lock.py install` before `pio pkg install`, so every
 
 ### Updating dependencies
 
-To update a PlatformIO package, change its version or commit in `platformio.ini` and run `python3 scripts/pio-lock.py update`. It repeats CI's PlatformIO steps in a temporary core directory, which takes a few minutes, and rewrites `platformio-lock.json` from what they installed. Build and test, then commit `platformio.ini` together with `platformio-lock.json`. A new PlatformIO Core version in `requirements.txt` also needs `update`: CI fails until the lock matches it.
+The weekly [Dependencies](.github/workflows/dependencies.yml) workflow keeps one issue labelled `dependencies` open while a PlatformIO dependency, or one of the Python packages esptool needs, has a newer release. `python3 scripts/pio-lock.py outdated` prints the same report.
+
+To update a PlatformIO package, change its version or commit in `platformio.ini` and run `python3 scripts/pio-lock.py update`. For esptool's Python packages, running `update` is enough: it takes the newest versions that tool-esptoolpy allows. `update` repeats CI's PlatformIO steps in a temporary core directory, which takes a few minutes, and rewrites `platformio-lock.json` from what they installed. Build and test, then commit `platformio.ini` together with `platformio-lock.json`. A new PlatformIO Core version in `requirements.txt` also needs `update`: CI fails until the lock matches it.
 
 ### Release builds
 

@@ -1,0 +1,64 @@
+# Dependabot does not support PlatformIO or see the Python packages esptool needs (platformio-lock.json),
+# so this keeps one issue listing their newer releases.
+name: Dependencies
+
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  platformio:
+    name: PlatformIO updates
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check for newer releases
+        id: outdated
+        run: |
+          status=0
+          python3 scripts/pio-lock.py outdated > "$RUNNER_TEMP/outdated.md" || status=$?
+          cat "$RUNNER_TEMP/outdated.md"
+          case "$status" in
+            0) echo "updates=false" >> "$GITHUB_OUTPUT" ;;
+            10) echo "updates=true" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$status" ;;
+          esac
+      - name: Sync the tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPDATES: ${{ steps.outdated.outputs.updates }}
+          TITLE: PlatformIO dependency updates
+        run: |
+          gh label create dependencies --repo "$GITHUB_REPOSITORY" --force \
+            --color 0366d6 --description 'Dependency updates'
+          numbers=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label dependencies --limit 100 \
+            --json number,title | jq -r --arg title "$TITLE" '.[] | select(.title == $title) | .number' | sort -n)
+          keep=$(printf '%s\n' "$numbers" | head -n 1)
+          for number in $(printf '%s\n' "$numbers" | tail -n +2); do
+            gh issue close "$number" --repo "$GITHUB_REPOSITORY" --reason "not planned" --comment "Duplicate of #$keep."
+          done
+          body="$RUNNER_TEMP/issue.md"
+          {
+            cat "$RUNNER_TEMP/outdated.md"
+            printf '\n_Updated by [this workflow run](%s/%s/actions/runs/%s)._\n' \
+              "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+          } > "$body"
+          if [ "$UPDATES" = true ]; then
+            if [ -n "$keep" ]; then
+              gh issue edit "$keep" --repo "$GITHUB_REPOSITORY" --body-file "$body"
+            else
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --label dependencies --body-file "$body"
+            fi
+          elif [ -n "$keep" ]; then
+            gh issue close "$keep" --repo "$GITHUB_REPOSITORY" --reason completed \
+              --comment "Every PlatformIO dependency is at its newest release."
+          fi

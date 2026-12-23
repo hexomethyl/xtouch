@@ -4,6 +4,7 @@
     python3 scripts/pio-lock.py install [-e ENV]   install the locked packages, checking each archive's sha256
     python3 scripts/pio-lock.py verify [-e ENV]    fail unless every installed package is locked or pinned
     python3 scripts/pio-lock.py update             regenerate the lock from a clean-room run of the CI steps
+    python3 scripts/pio-lock.py outdated           markdown report of newer releases of the pinned dependencies
 
 Run install before `pio pkg install`: PlatformIO executes platform.py and package postinstall scripts, so the
 packages must be verified before PlatformIO first loads them. Installed packages are then found by `pio pkg install`,
@@ -12,10 +13,13 @@ which downloads nothing. Git lib_deps are pinned by full commit SHA in platformi
 tool-esptoolpy's postinstall script pip-installs esptool's Python dependencies by version range into _contrib/.
 install skips that script and installs the locked versions with pip --require-hashes instead.
 
-The commands need PlatformIO; without it on this interpreter they re-run under PlatformIO's own Python.
+outdated reports newer releases of the direct dependencies in platformio.ini and of the locked Python packages. It uses
+only the standard library; its exit status is 0 when everything is up to date and 10 when updates exist.
+The other commands need PlatformIO; without it on this interpreter they re-run under PlatformIO's own Python.
 """
 
 import argparse
+import configparser
 import hashlib
 import json
 import os
@@ -31,8 +35,11 @@ LOCK_FILE = os.path.join(ROOT, "platformio-lock.json")
 REGISTRY_API = "https://api.registry.platformio.org/v3/packages"
 PYPI_API = "https://pypi.org/pypi"
 TYPE_ORDER = ("platform", "tool", "library")
+# Libraries that `test_framework` adds (platformio/test/runners/*.py EXTRA_LIB_DEPS)
+TEST_FRAMEWORKS = {"unity": "throwtheswitch/Unity", "googletest": "google/googletest", "doctest": "doctest/doctest"}
 GIT_URI = re.compile(r"git\+https://[^#\s]+#([0-9a-f]{40})")
 REGISTRY_PIN = re.compile(r"([\w.-]+)/([\w.-]+)@(\d[\w.+-]*)")
+EXIT_UPDATES = 10
 
 
 def fail(message):
@@ -458,6 +465,110 @@ def update(_args):
     print(f"pio-lock: wrote platformio-lock.json ({len(packages)} packages)")
 
 
+# outdated: standard library only
+
+def parse_version(text):
+    match = re.fullmatch(r"[vV]?(\d+)\.(\d+)(?:\.(\d+))?", text)
+    return tuple(int(part or 0) for part in match.groups()) if match else None
+
+
+def format_version(version):
+    return ".".join(map(str, version))
+
+
+def git_tags(url):
+    """{commit: version} and the versions of a repository's semver tags; annotated tags map to their commit."""
+    result = subprocess.run(["git", "ls-remote", "--tags", url], stdout=subprocess.PIPE, text=True)
+    if result.returncode != 0:
+        fail(f"git ls-remote --tags {url} failed")
+    commits = {}
+    versions = set()
+    for line in sorted(result.stdout.splitlines(), key=lambda ref_line: ref_line.endswith("^{}")):
+        commit, ref = line.split("\t")
+        version = parse_version(ref[len("refs/tags/"):].removesuffix("^{}"))
+        if version:
+            commits[commit] = version
+            versions.add(version)
+    return commits, versions
+
+
+def pypi_versions(name):
+    """Versions of a PyPI project that still have a file that is not yanked."""
+    releases = fetch_json(f"{PYPI_API}/{name}/json")["releases"]
+    return {v for v in (parse_version(release) for release, files in releases.items()
+                        if any(not f.get("yanked") for f in files)) if v}
+
+
+def pinned_dependencies():
+    """(label, source, pinned version or None, pinned text, available versions) per direct dependency in
+    platformio.ini and per locked Python package."""
+    config = configparser.ConfigParser(interpolation=None, strict=False)
+    config.read(os.path.join(ROOT, "platformio.ini"))
+    with open(LOCK_FILE) as f:
+        packages = json.load(f)["packages"]
+    lock = {(e["type"], e["owner"].lower(), e["name"].lower()): e["version"] for e in packages}
+    specs = []
+    for section in config.sections():
+        if not section.startswith("env:"):
+            continue
+        options = config[section]
+        specs.append(("platform", options.get("platform", "")))
+        for line in options.get("lib_deps", "").splitlines():
+            if line.strip() and not line.strip().startswith(";"):
+                specs.append(("library", line.strip()))
+        framework = TEST_FRAMEWORKS.get(options.get("test_framework", ""))
+        if framework:
+            owner, name = framework.split("/")
+            version = lock.get(("library", owner.lower(), name.lower()))
+            if not version:
+                fail(f"platformio-lock.json does not lock {framework}, which test_framework adds")
+            specs.append(("library", f"{framework}@{version}"))
+    rows = []
+    for kind, spec in dict.fromkeys(specs):
+        match = REGISTRY_PIN.fullmatch(spec)
+        git = re.fullmatch(r"(?:git\+)?(https://[^#\s]+?)(?:\.git)?#([0-9a-f]{40})", spec)
+        if match:
+            owner, name, pinned = match.groups()
+            data = fetch_json(f"{REGISTRY_API}/{owner}/{kind}/{name}")
+            versions = {v for v in (parse_version(item["name"]) for item in data["versions"]) if v}
+            rows.append((name, f"registry {owner}/{name}", parse_version(pinned), pinned, versions))
+        elif git:
+            url, commit = git.groups()
+            commits, versions = git_tags(url + ".git")
+            pinned = commits.get(commit)
+            name = url.rstrip("/").split("/")[-1]
+            source = "git " + "/".join(url.split("/")[-2:])
+            rows.append((name, source, pinned, format_version(pinned) if pinned else commit[:12], versions))
+    for entry in packages:
+        for dist in entry.get("python", []):
+            rows.append((dist["name"], f"PyPI via {entry['name']}", parse_version(dist["version"]), dist["version"],
+                         pypi_versions(dist["name"])))
+    return rows
+
+
+def outdated(_args):
+    rows = pinned_dependencies()
+    updates = 0
+    lines = ["| Dependency | Source | Pinned | Latest patch | Latest in major | Latest |", "|---|---|---|---|---|---|"]
+    for name, source, pinned, pinned_text, versions in sorted(rows, key=lambda r: r[0].lower()):
+        cells = []
+        for scope in (2, 1, 0):
+            candidates = [v for v in versions if pinned and v[:scope] == pinned[:scope]] if scope else list(versions)
+            best = max(candidates) if candidates else None
+            newer = best is not None and (pinned is None or best > pinned)
+            updates += newer
+            cells.append("-" if best is None else (f"**{format_version(best)}**" if newer else format_version(best)))
+        lines.append(f"| {name} | {source} | {pinned_text} | {' | '.join(cells)} |")
+    print("\n".join(lines))
+    print()
+    if updates:
+        print("Bold versions are newer than the pin. To update, change the pin in platformio.ini (rows from PyPI need "
+              "no change: `update` takes the newest versions tool-esptoolpy allows), run "
+              "`python3 scripts/pio-lock.py update`, build, test and commit platformio.ini with platformio-lock.json.")
+        sys.exit(EXIT_UPDATES)
+    print("Every PlatformIO dependency is at its newest release.")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Lock and check xtouch's PlatformIO dependencies.")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -468,8 +579,10 @@ def main():
                              help="project environment (repeatable; default: all)")
         command.set_defaults(run=run)
     commands.add_parser("update", help="regenerate platformio-lock.json in a clean room").set_defaults(run=update)
+    commands.add_parser("outdated", help="report newer releases (exit 10 when any)").set_defaults(run=outdated)
     args = parser.parse_args()
-    ensure_platformio()
+    if args.command != "outdated":
+        ensure_platformio()
     args.run(args)
 
 
