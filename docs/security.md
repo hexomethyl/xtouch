@@ -23,4 +23,4 @@ This fork fixes the following issues, found in [xperiments-in/xtouch](https://gi
 - If one `xtouch.json` is shared between several screens, the first screen removes the secrets from it. The other screens need a fresh copy.
 - Serial debug logging stays on. It needs physical access and never prints `pwd` or `accessCode`.
 - The GitHub-hosted runner image (`ubuntu-24.04`) is pinned by name only, and so is what it provides: the Python 3.12 patch release, gcc for the host tests, git, OpenSSL and the GitHub CLI. Git libraries are pinned by commit, which git hashes with SHA-1.
-- Newer releases of PlatformIO packages and of the Python packages esptool needs are only reported, in an issue that the weekly Dependencies workflow keeps up to date. Someone has to update the pins and the lock.
+- Dependabot updates the actions and the Python packages in `requirements.txt`. It does not support PlatformIO and does not see the Python packages esptool needs, which `platformio-lock.json` locks: newer releases of those are only reported, in an issue that the weekly Dependencies workflow keeps up to date, and someone has to update the pins and the lock.

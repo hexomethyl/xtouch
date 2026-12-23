@@ -1,0 +1,26 @@
+# PlatformIO is not a Dependabot ecosystem, and the Python packages esptool needs are locked in platformio-lock.json,
+# where Dependabot does not look; .github/workflows/dependencies.yml checks both.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ['*']
+
+  # requirements.txt is compiled from requirements.in by pip-compile; Dependabot recompiles it, hashes included.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    allow:
+      - dependency-type: all
+    groups:
+      pip:
+        patterns: ['*']
