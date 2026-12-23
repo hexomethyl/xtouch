@@ -19,6 +19,6 @@ This fork fixes the following issues, found in [xperiments-in/xtouch](https://gi
 ## Limits
 
 - Secrets in NVS are plaintext in the ESP32's internal flash, because flash encryption is not enabled. Anyone with USB access can read them with `esptool.py read_flash`.
-- OTA updates still come from `https://xperiments.in/xtouch-bin/ota/ota.json`. Those manifests are not signed with this fork's key, so firmware built from this fork rejects them. Update over USB, or from the SD card with a `firmware.json` signed with your key (see [Release builds](../Readme.md#release-builds)).
+- OTA updates come from this fork's GitHub releases (`src/xtouch/paths.h`). Their TLS connections trust only the roots in `src/xtouch/ota-certs.h`; the signature, not TLS, authenticates updates. If GitHub moves to a CA outside that list, boot shows "Failed to download update" until a release with updated roots is installed from the SD card (see [Standard Firmware Update](../Readme.md#standard-firmware-update)). Forks must change both `paths.h` and `ota-key.h`.
 - If one `xtouch.json` is shared between several screens, the first screen removes the secrets from it. The other screens need a fresh copy.
 - Serial debug logging stays on. It needs physical access and never prints `pwd` or `accessCode`.

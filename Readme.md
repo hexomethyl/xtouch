@@ -4,7 +4,7 @@
 
 [Discord Server](https://discord.gg/RytEDEgfR3)
 
-> **About this fork:** this is a security-hardened fork of [xperiments-in/xtouch](https://github.com/xperiments-in/xtouch). It verifies the printer's TLS certificate, moves the WiFi password and printer access code off the SD card, installs only signed firmware updates, bounds MQTT parsing and pins its build dependencies. See [docs/security.md](docs/security.md). The online installer and the OTA server described below belong to upstream and install upstream firmware. To run this fork, [build it from source](#building-from-source).
+> **About this fork:** this is a security-hardened fork of [xperiments-in/xtouch](https://github.com/xperiments-in/xtouch). It verifies the printer's TLS certificate, moves the WiFi password and printer access code off the SD card, installs only signed firmware updates, bounds MQTT parsing and pins its build dependencies. See [docs/security.md](docs/security.md). The online installer described below belongs to upstream and installs upstream firmware. To run this fork, install `xtouch.web.<version>.bin` from the [latest release](https://github.com/hexomethyl/xtouch/releases/latest) over USB with `esptool.py --chip esp32 write_flash 0x0 xtouch.web.<version>.bin`, or [build it from source](#building-from-source). With OTA updates enabled, later releases of this fork install themselves at boot.
 
 ## NEW 5 inch Screen
 

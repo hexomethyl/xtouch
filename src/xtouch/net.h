@@ -5,7 +5,7 @@
 #include <WiFiClient.h>
 #include <HTTPClient.h>
 #include "ota-verify.h"
-#include "bbl-certs.h"
+#include "ota-certs.h"
 
 bool downloadFileToSDCard(const char *url, const char *fileName, void (*onProgress)(int) = NULL, void (*onHashCheck)(int) = NULL, const char *expectedSha256 = NULL)
 {
@@ -15,7 +15,7 @@ bool downloadFileToSDCard(const char *url, const char *fileName, void (*onProgre
     }
 
     WiFiClientSecure wifiClient;
-    wifiClient.setCACert(xperiments_in);
+    wifiClient.setCACert(xtouch_ota_ca_certs);
 
     HTTPClient http;
 
@@ -24,6 +24,7 @@ bool downloadFileToSDCard(const char *url, const char *fileName, void (*onProgre
 
     // Begin the HTTP request
     http.begin(wifiClient, forceHttpsUrl);
+    http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS); // release downloads redirect via github.com to release-assets.githubusercontent.com
 
     int httpCode = http.GET();
 
